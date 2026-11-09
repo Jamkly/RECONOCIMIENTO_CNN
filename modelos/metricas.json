@@ -1,0 +1,7 @@
+{
+  "precision_prueba": 0.9983870983123779,
+  "perdida_prueba": 0.006541184149682522,
+  "tiempo_entrenamiento_s": 27.704824499996903,
+  "tiempo_inferencia_ms": 6.215174999997544,
+  "epocas_ejecutadas": 28
+}
