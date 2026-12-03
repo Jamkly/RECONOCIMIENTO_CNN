@@ -1,0 +1,366 @@
+{
+    "archivo_origen": "simulado_1000000.bin",
+    "total_muestras": 1000000,
+    "tamano_matriz": [
+        8,
+        8,
+        1
+    ],
+    "numero_clases": 36,
+    "formato_registro": "9 bytes",
+    "estructura": {
+        "primeros_8_bytes": "Matriz 8x8",
+        "noveno_byte": "Direccion codificada de 6 bits",
+        "reconstruccion": "Desplazamiento izquierdo de 3 bits",
+        "formula_direccion": "direccion_codificada * 8",
+        "formula_etiqueta": "direccion_real / 8"
+    },
+    "direccion_codificada_minima": 0,
+    "direccion_codificada_maxima": 35,
+    "direccion_real_minima": 0,
+    "direccion_real_maxima": 280,
+    "semilla_separacion": 42,
+    "distribucion": {
+        "0": {
+            "codigo": 0,
+            "direccion_memoria": "0x0",
+            "muestras": 47044,
+            "porcentaje": 4.7044
+        },
+        "1": {
+            "codigo": 1,
+            "direccion_memoria": "0x8",
+            "muestras": 74807,
+            "porcentaje": 7.4807
+        },
+        "2": {
+            "codigo": 2,
+            "direccion_memoria": "0x10",
+            "muestras": 56533,
+            "porcentaje": 5.6533
+        },
+        "3": {
+            "codigo": 3,
+            "direccion_memoria": "0x18",
+            "muestras": 14984,
+            "porcentaje": 1.4984
+        },
+        "4": {
+            "codigo": 4,
+            "direccion_memoria": "0x20",
+            "muestras": 100570,
+            "porcentaje": 10.057
+        },
+        "5": {
+            "codigo": 5,
+            "direccion_memoria": "0x28",
+            "muestras": 45039,
+            "porcentaje": 4.5039
+        },
+        "6": {
+            "codigo": 6,
+            "direccion_memoria": "0x30",
+            "muestras": 17266,
+            "porcentaje": 1.7266
+        },
+        "7": {
+            "codigo": 7,
+            "direccion_memoria": "0x38",
+            "muestras": 44524,
+            "porcentaje": 4.4524
+        },
+        "8": {
+            "codigo": 8,
+            "direccion_memoria": "0x40",
+            "muestras": 13493,
+            "porcentaje": 1.3493
+        },
+        "9": {
+            "codigo": 9,
+            "direccion_memoria": "0x48",
+            "muestras": 17609,
+            "porcentaje": 1.7609
+        },
+        "A": {
+            "codigo": 10,
+            "direccion_memoria": "0x50",
+            "muestras": 28152,
+            "porcentaje": 2.8152
+        },
+        "B": {
+            "codigo": 11,
+            "direccion_memoria": "0x58",
+            "muestras": 12608,
+            "porcentaje": 1.2608
+        },
+        "C": {
+            "codigo": 12,
+            "direccion_memoria": "0x60",
+            "muestras": 17659,
+            "porcentaje": 1.7659
+        },
+        "D": {
+            "codigo": 13,
+            "direccion_memoria": "0x68",
+            "muestras": 11918,
+            "porcentaje": 1.1918
+        },
+        "E": {
+            "codigo": 14,
+            "direccion_memoria": "0x70",
+            "muestras": 22725,
+            "porcentaje": 2.2725
+        },
+        "F": {
+            "codigo": 15,
+            "direccion_memoria": "0x78",
+            "muestras": 18225,
+            "porcentaje": 1.8225
+        },
+        "G": {
+            "codigo": 16,
+            "direccion_memoria": "0x80",
+            "muestras": 7763,
+            "porcentaje": 0.7763
+        },
+        "H": {
+            "codigo": 17,
+            "direccion_memoria": "0x88",
+            "muestras": 34191,
+            "porcentaje": 3.4191
+        },
+        "I": {
+            "codigo": 18,
+            "direccion_memoria": "0x90",
+            "muestras": 30229,
+            "porcentaje": 3.0229
+        },
+        "J": {
+            "codigo": 19,
+            "direccion_memoria": "0x98",
+            "muestras": 26475,
+            "porcentaje": 2.6475
+        },
+        "K": {
+            "codigo": 20,
+            "direccion_memoria": "0xa0",
+            "muestras": 38842,
+            "porcentaje": 3.8842
+        },
+        "L": {
+            "codigo": 21,
+            "direccion_memoria": "0xa8",
+            "muestras": 31870,
+            "porcentaje": 3.187
+        },
+        "M": {
+            "codigo": 22,
+            "direccion_memoria": "0xb0",
+            "muestras": 47398,
+            "porcentaje": 4.7398
+        },
+        "N": {
+            "codigo": 23,
+            "direccion_memoria": "0xb8",
+            "muestras": 19817,
+            "porcentaje": 1.9817
+        },
+        "O": {
+            "codigo": 24,
+            "direccion_memoria": "0xc0",
+            "muestras": 3855,
+            "porcentaje": 0.3855
+        },
+        "P": {
+            "codigo": 25,
+            "direccion_memoria": "0xc8",
+            "muestras": 16666,
+            "porcentaje": 1.6666
+        },
+        "Q": {
+            "codigo": 26,
+            "direccion_memoria": "0xd0",
+            "muestras": 15181,
+            "porcentaje": 1.5181
+        },
+        "R": {
+            "codigo": 27,
+            "direccion_memoria": "0xd8",
+            "muestras": 7372,
+            "porcentaje": 0.7372
+        },
+        "S": {
+            "codigo": 28,
+            "direccion_memoria": "0xe0",
+            "muestras": 5207,
+            "porcentaje": 0.5207
+        },
+        "T": {
+            "codigo": 29,
+            "direccion_memoria": "0xe8",
+            "muestras": 23021,
+            "porcentaje": 2.3021
+        },
+        "U": {
+            "codigo": 30,
+            "direccion_memoria": "0xf0",
+            "muestras": 10151,
+            "porcentaje": 1.0151
+        },
+        "V": {
+            "codigo": 31,
+            "direccion_memoria": "0xf8",
+            "muestras": 29190,
+            "porcentaje": 2.919
+        },
+        "W": {
+            "codigo": 32,
+            "direccion_memoria": "0x100",
+            "muestras": 19639,
+            "porcentaje": 1.9639
+        },
+        "X": {
+            "codigo": 33,
+            "direccion_memoria": "0x108",
+            "muestras": 34034,
+            "porcentaje": 3.4034
+        },
+        "Y": {
+            "codigo": 34,
+            "direccion_memoria": "0x110",
+            "muestras": 35067,
+            "porcentaje": 3.5067
+        },
+        "Z": {
+            "codigo": 35,
+            "direccion_memoria": "0x118",
+            "muestras": 20876,
+            "porcentaje": 2.0876
+        }
+    },
+    "conjuntos": {
+        "entrenamiento": {
+            "muestras": 700000,
+            "distribucion": {
+                "0": 32931,
+                "1": 52365,
+                "2": 39573,
+                "3": 10489,
+                "4": 70399,
+                "5": 31527,
+                "6": 12086,
+                "7": 31166,
+                "8": 9445,
+                "9": 12327,
+                "A": 19706,
+                "B": 8826,
+                "C": 12361,
+                "D": 8342,
+                "E": 15907,
+                "F": 12757,
+                "G": 5435,
+                "H": 23933,
+                "I": 21161,
+                "J": 18533,
+                "K": 27190,
+                "L": 22309,
+                "M": 33178,
+                "N": 13872,
+                "O": 2699,
+                "P": 11666,
+                "Q": 10627,
+                "R": 5160,
+                "S": 3645,
+                "T": 16115,
+                "U": 7105,
+                "V": 20433,
+                "W": 13747,
+                "X": 23824,
+                "Y": 24547,
+                "Z": 14614
+            }
+        },
+        "validacion": {
+            "muestras": 150000,
+            "distribucion": {
+                "0": 7056,
+                "1": 11221,
+                "2": 8480,
+                "3": 2247,
+                "4": 15086,
+                "5": 6756,
+                "6": 2590,
+                "7": 6679,
+                "8": 2024,
+                "9": 2641,
+                "A": 4223,
+                "B": 1891,
+                "C": 2649,
+                "D": 1788,
+                "E": 3409,
+                "F": 2734,
+                "G": 1164,
+                "H": 5129,
+                "I": 4534,
+                "J": 3971,
+                "K": 5826,
+                "L": 4781,
+                "M": 7110,
+                "N": 2972,
+                "O": 578,
+                "P": 2500,
+                "Q": 2277,
+                "R": 1106,
+                "S": 781,
+                "T": 3453,
+                "U": 1523,
+                "V": 4379,
+                "W": 2946,
+                "X": 5105,
+                "Y": 5260,
+                "Z": 3131
+            }
+        },
+        "prueba": {
+            "muestras": 150000,
+            "distribucion": {
+                "0": 7057,
+                "1": 11221,
+                "2": 8480,
+                "3": 2248,
+                "4": 15085,
+                "5": 6756,
+                "6": 2590,
+                "7": 6679,
+                "8": 2024,
+                "9": 2641,
+                "A": 4223,
+                "B": 1891,
+                "C": 2649,
+                "D": 1788,
+                "E": 3409,
+                "F": 2734,
+                "G": 1164,
+                "H": 5129,
+                "I": 4534,
+                "J": 3971,
+                "K": 5826,
+                "L": 4780,
+                "M": 7110,
+                "N": 2973,
+                "O": 578,
+                "P": 2500,
+                "Q": 2277,
+                "R": 1106,
+                "S": 781,
+                "T": 3453,
+                "U": 1523,
+                "V": 4378,
+                "W": 2946,
+                "X": 5105,
+                "Y": 5260,
+                "Z": 3131
+            }
+        }
+    }
+}
