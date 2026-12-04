@@ -1,0 +1,210 @@
+{
+    "version": "2.0",
+    "origen": "EPROM num_mayus.bin",
+    "numero_clases": 36,
+    "dimension": [
+        8,
+        8
+    ],
+    "orden_bits": "MSB primero",
+    "muestras_entrenamiento": 36000,
+    "muestras_validacion": 7200,
+    "muestras_prueba": 7200,
+    "total_muestras": 50400,
+    "muestras_por_clase": {
+        "entrenamiento": 1000,
+        "validacion": 200,
+        "prueba": 200
+    },
+    "semilla": 20261203,
+    "transformaciones": {
+        "desplazamiento_maximo": 2,
+        "desplazamiento_sin_recorte": true,
+        "probabilidad_desplazamiento": 0.75,
+        "probabilidad_cambio_pixel": 0.3,
+        "maximo_pixeles_editados_por_muestra": 1,
+        "originales_en_entrenamiento": true
+    },
+    "clases": [
+        {
+            "etiqueta": 0,
+            "caracter": "0",
+            "direccion_real": 0
+        },
+        {
+            "etiqueta": 1,
+            "caracter": "1",
+            "direccion_real": 8
+        },
+        {
+            "etiqueta": 2,
+            "caracter": "2",
+            "direccion_real": 16
+        },
+        {
+            "etiqueta": 3,
+            "caracter": "3",
+            "direccion_real": 24
+        },
+        {
+            "etiqueta": 4,
+            "caracter": "4",
+            "direccion_real": 32
+        },
+        {
+            "etiqueta": 5,
+            "caracter": "5",
+            "direccion_real": 40
+        },
+        {
+            "etiqueta": 6,
+            "caracter": "6",
+            "direccion_real": 48
+        },
+        {
+            "etiqueta": 7,
+            "caracter": "7",
+            "direccion_real": 56
+        },
+        {
+            "etiqueta": 8,
+            "caracter": "8",
+            "direccion_real": 64
+        },
+        {
+            "etiqueta": 9,
+            "caracter": "9",
+            "direccion_real": 72
+        },
+        {
+            "etiqueta": 10,
+            "caracter": "A",
+            "direccion_real": 80
+        },
+        {
+            "etiqueta": 11,
+            "caracter": "B",
+            "direccion_real": 88
+        },
+        {
+            "etiqueta": 12,
+            "caracter": "C",
+            "direccion_real": 96
+        },
+        {
+            "etiqueta": 13,
+            "caracter": "D",
+            "direccion_real": 104
+        },
+        {
+            "etiqueta": 14,
+            "caracter": "E",
+            "direccion_real": 112
+        },
+        {
+            "etiqueta": 15,
+            "caracter": "F",
+            "direccion_real": 120
+        },
+        {
+            "etiqueta": 16,
+            "caracter": "G",
+            "direccion_real": 128
+        },
+        {
+            "etiqueta": 17,
+            "caracter": "H",
+            "direccion_real": 136
+        },
+        {
+            "etiqueta": 18,
+            "caracter": "I",
+            "direccion_real": 144
+        },
+        {
+            "etiqueta": 19,
+            "caracter": "J",
+            "direccion_real": 152
+        },
+        {
+            "etiqueta": 20,
+            "caracter": "K",
+            "direccion_real": 160
+        },
+        {
+            "etiqueta": 21,
+            "caracter": "L",
+            "direccion_real": 168
+        },
+        {
+            "etiqueta": 22,
+            "caracter": "M",
+            "direccion_real": 176
+        },
+        {
+            "etiqueta": 23,
+            "caracter": "N",
+            "direccion_real": 184
+        },
+        {
+            "etiqueta": 24,
+            "caracter": "O",
+            "direccion_real": 192
+        },
+        {
+            "etiqueta": 25,
+            "caracter": "P",
+            "direccion_real": 200
+        },
+        {
+            "etiqueta": 26,
+            "caracter": "Q",
+            "direccion_real": 208
+        },
+        {
+            "etiqueta": 27,
+            "caracter": "R",
+            "direccion_real": 216
+        },
+        {
+            "etiqueta": 28,
+            "caracter": "S",
+            "direccion_real": 224
+        },
+        {
+            "etiqueta": 29,
+            "caracter": "T",
+            "direccion_real": 232
+        },
+        {
+            "etiqueta": 30,
+            "caracter": "U",
+            "direccion_real": 240
+        },
+        {
+            "etiqueta": 31,
+            "caracter": "V",
+            "direccion_real": 248
+        },
+        {
+            "etiqueta": 32,
+            "caracter": "W",
+            "direccion_real": 256
+        },
+        {
+            "etiqueta": 33,
+            "caracter": "X",
+            "direccion_real": 264
+        },
+        {
+            "etiqueta": 34,
+            "caracter": "Y",
+            "direccion_real": 272
+        },
+        {
+            "etiqueta": 35,
+            "caracter": "Z",
+            "direccion_real": 280
+        }
+    ]
+}

@@ -1,0 +1,408 @@
+{
+    "version": "3.0",
+    "origen": "EPROM num_mayus.bin",
+    "numero_clases": 36,
+    "dimension": [
+        8,
+        8
+    ],
+    "orden_bits": "MSB primero",
+    "metodo": "Generacion de un banco unico, eliminacion de duplicados y matrices ambiguas, y division posterior por clase.",
+    "muestras_candidatas_por_clase": 1400,
+    "muestras_entrenamiento": 4575,
+    "muestras_validacion": 966,
+    "muestras_prueba": 1020,
+    "total_muestras_unicas": 6561,
+    "proporciones_objetivo": {
+        "entrenamiento": 0.7,
+        "validacion": 0.15,
+        "prueba": 0.15
+    },
+    "semilla": 20261203,
+    "transformaciones": {
+        "desplazamiento_maximo": 2,
+        "desplazamiento_sin_recorte": true,
+        "probabilidad_desplazamiento": 0.75,
+        "probabilidad_cambio_pixel": 0.3,
+        "maximo_pixeles_editados_por_muestra": 1
+    },
+    "depuracion": {
+        "ambiguas_descartadas": 50,
+        "conflictos_con_original": 0,
+        "variantes_eliminadas": 105
+    },
+    "duplicados_entre_conjuntos": {
+        "entrenamiento_validacion": 0,
+        "entrenamiento_prueba": 0,
+        "validacion_prueba": 0
+    },
+    "originales": {
+        "incluidos_en_entrenamiento": 36,
+        "incluidos_en_validacion": 0,
+        "incluidos_en_prueba": 0
+    },
+    "pesos_clase_entrenamiento": {
+        "0": 0.7060185185185185,
+        "1": 0.8825231481481481,
+        "2": 1.1246312684365782,
+        "3": 1.2338187702265373,
+        "4": 0.8645124716553289,
+        "5": 1.0590277777777777,
+        "6": 0.8416114790286976,
+        "7": 1.3664874551971327,
+        "8": 0.7564484126984127,
+        "9": 0.8146367521367521,
+        "10": 0.8529082774049217,
+        "11": 0.74317738791423,
+        "12": 1.3519503546099292,
+        "13": 0.7021178637200737,
+        "14": 1.0331978319783197,
+        "15": 1.2103174603174602,
+        "16": 1.2103174603174602,
+        "17": 1.165902140672783,
+        "18": 0.941358024691358,
+        "19": 1.2708333333333333,
+        "20": 1.0590277777777777,
+        "21": 1.3664874551971327,
+        "22": 1.0416666666666667,
+        "23": 1.134672619047619,
+        "24": 0.7475490196078431,
+        "25": 0.8306100217864923,
+        "26": 0.7702020202020202,
+        "27": 0.8529082774049217,
+        "28": 1.2708333333333333,
+        "29": 1.3664874551971327,
+        "30": 1.134672619047619,
+        "31": 1.165902140672783,
+        "32": 1.0416666666666667,
+        "33": 1.2459150326797386,
+        "34": 1.3965201465201464,
+        "35": 1.105072463768116
+    },
+    "clases": [
+        {
+            "etiqueta": 0,
+            "caracter": "0",
+            "direccion_real": 0,
+            "muestras_entrenamiento": 180,
+            "muestras_validacion": 38,
+            "muestras_prueba": 40,
+            "matrices_unicas_totales": 258
+        },
+        {
+            "etiqueta": 1,
+            "caracter": "1",
+            "direccion_real": 8,
+            "muestras_entrenamiento": 144,
+            "muestras_validacion": 31,
+            "muestras_prueba": 32,
+            "matrices_unicas_totales": 207
+        },
+        {
+            "etiqueta": 2,
+            "caracter": "2",
+            "direccion_real": 16,
+            "muestras_entrenamiento": 113,
+            "muestras_validacion": 24,
+            "muestras_prueba": 25,
+            "matrices_unicas_totales": 162
+        },
+        {
+            "etiqueta": 3,
+            "caracter": "3",
+            "direccion_real": 24,
+            "muestras_entrenamiento": 103,
+            "muestras_validacion": 22,
+            "muestras_prueba": 23,
+            "matrices_unicas_totales": 148
+        },
+        {
+            "etiqueta": 4,
+            "caracter": "4",
+            "direccion_real": 32,
+            "muestras_entrenamiento": 147,
+            "muestras_validacion": 31,
+            "muestras_prueba": 32,
+            "matrices_unicas_totales": 210
+        },
+        {
+            "etiqueta": 5,
+            "caracter": "5",
+            "direccion_real": 40,
+            "muestras_entrenamiento": 120,
+            "muestras_validacion": 25,
+            "muestras_prueba": 27,
+            "matrices_unicas_totales": 172
+        },
+        {
+            "etiqueta": 6,
+            "caracter": "6",
+            "direccion_real": 48,
+            "muestras_entrenamiento": 151,
+            "muestras_validacion": 32,
+            "muestras_prueba": 33,
+            "matrices_unicas_totales": 216
+        },
+        {
+            "etiqueta": 7,
+            "caracter": "7",
+            "direccion_real": 56,
+            "muestras_entrenamiento": 93,
+            "muestras_validacion": 20,
+            "muestras_prueba": 21,
+            "matrices_unicas_totales": 134
+        },
+        {
+            "etiqueta": 8,
+            "caracter": "8",
+            "direccion_real": 64,
+            "muestras_entrenamiento": 168,
+            "muestras_validacion": 36,
+            "muestras_prueba": 37,
+            "matrices_unicas_totales": 241
+        },
+        {
+            "etiqueta": 9,
+            "caracter": "9",
+            "direccion_real": 72,
+            "muestras_entrenamiento": 156,
+            "muestras_validacion": 33,
+            "muestras_prueba": 35,
+            "matrices_unicas_totales": 224
+        },
+        {
+            "etiqueta": 10,
+            "caracter": "A",
+            "direccion_real": 80,
+            "muestras_entrenamiento": 149,
+            "muestras_validacion": 31,
+            "muestras_prueba": 33,
+            "matrices_unicas_totales": 213
+        },
+        {
+            "etiqueta": 11,
+            "caracter": "B",
+            "direccion_real": 88,
+            "muestras_entrenamiento": 171,
+            "muestras_validacion": 36,
+            "muestras_prueba": 38,
+            "matrices_unicas_totales": 245
+        },
+        {
+            "etiqueta": 12,
+            "caracter": "C",
+            "direccion_real": 96,
+            "muestras_entrenamiento": 94,
+            "muestras_validacion": 20,
+            "muestras_prueba": 21,
+            "matrices_unicas_totales": 135
+        },
+        {
+            "etiqueta": 13,
+            "caracter": "D",
+            "direccion_real": 104,
+            "muestras_entrenamiento": 181,
+            "muestras_validacion": 38,
+            "muestras_prueba": 40,
+            "matrices_unicas_totales": 259
+        },
+        {
+            "etiqueta": 14,
+            "caracter": "E",
+            "direccion_real": 112,
+            "muestras_entrenamiento": 123,
+            "muestras_validacion": 26,
+            "muestras_prueba": 28,
+            "matrices_unicas_totales": 177
+        },
+        {
+            "etiqueta": 15,
+            "caracter": "F",
+            "direccion_real": 120,
+            "muestras_entrenamiento": 105,
+            "muestras_validacion": 22,
+            "muestras_prueba": 24,
+            "matrices_unicas_totales": 151
+        },
+        {
+            "etiqueta": 16,
+            "caracter": "G",
+            "direccion_real": 128,
+            "muestras_entrenamiento": 105,
+            "muestras_validacion": 22,
+            "muestras_prueba": 24,
+            "matrices_unicas_totales": 151
+        },
+        {
+            "etiqueta": 17,
+            "caracter": "H",
+            "direccion_real": 136,
+            "muestras_entrenamiento": 109,
+            "muestras_validacion": 23,
+            "muestras_prueba": 24,
+            "matrices_unicas_totales": 156
+        },
+        {
+            "etiqueta": 18,
+            "caracter": "I",
+            "direccion_real": 144,
+            "muestras_entrenamiento": 135,
+            "muestras_validacion": 29,
+            "muestras_prueba": 30,
+            "matrices_unicas_totales": 194
+        },
+        {
+            "etiqueta": 19,
+            "caracter": "J",
+            "direccion_real": 152,
+            "muestras_entrenamiento": 100,
+            "muestras_validacion": 21,
+            "muestras_prueba": 23,
+            "matrices_unicas_totales": 144
+        },
+        {
+            "etiqueta": 20,
+            "caracter": "K",
+            "direccion_real": 160,
+            "muestras_entrenamiento": 120,
+            "muestras_validacion": 25,
+            "muestras_prueba": 27,
+            "matrices_unicas_totales": 172
+        },
+        {
+            "etiqueta": 21,
+            "caracter": "L",
+            "direccion_real": 168,
+            "muestras_entrenamiento": 93,
+            "muestras_validacion": 19,
+            "muestras_prueba": 21,
+            "matrices_unicas_totales": 133
+        },
+        {
+            "etiqueta": 22,
+            "caracter": "M",
+            "direccion_real": 176,
+            "muestras_entrenamiento": 122,
+            "muestras_validacion": 26,
+            "muestras_prueba": 27,
+            "matrices_unicas_totales": 175
+        },
+        {
+            "etiqueta": 23,
+            "caracter": "N",
+            "direccion_real": 184,
+            "muestras_entrenamiento": 112,
+            "muestras_validacion": 24,
+            "muestras_prueba": 25,
+            "matrices_unicas_totales": 161
+        },
+        {
+            "etiqueta": 24,
+            "caracter": "O",
+            "direccion_real": 192,
+            "muestras_entrenamiento": 170,
+            "muestras_validacion": 36,
+            "muestras_prueba": 37,
+            "matrices_unicas_totales": 243
+        },
+        {
+            "etiqueta": 25,
+            "caracter": "P",
+            "direccion_real": 200,
+            "muestras_entrenamiento": 153,
+            "muestras_validacion": 32,
+            "muestras_prueba": 34,
+            "matrices_unicas_totales": 219
+        },
+        {
+            "etiqueta": 26,
+            "caracter": "Q",
+            "direccion_real": 208,
+            "muestras_entrenamiento": 165,
+            "muestras_validacion": 35,
+            "muestras_prueba": 37,
+            "matrices_unicas_totales": 237
+        },
+        {
+            "etiqueta": 27,
+            "caracter": "R",
+            "direccion_real": 216,
+            "muestras_entrenamiento": 149,
+            "muestras_validacion": 32,
+            "muestras_prueba": 33,
+            "matrices_unicas_totales": 214
+        },
+        {
+            "etiqueta": 28,
+            "caracter": "S",
+            "direccion_real": 224,
+            "muestras_entrenamiento": 100,
+            "muestras_validacion": 21,
+            "muestras_prueba": 22,
+            "matrices_unicas_totales": 143
+        },
+        {
+            "etiqueta": 29,
+            "caracter": "T",
+            "direccion_real": 232,
+            "muestras_entrenamiento": 93,
+            "muestras_validacion": 19,
+            "muestras_prueba": 21,
+            "matrices_unicas_totales": 133
+        },
+        {
+            "etiqueta": 30,
+            "caracter": "U",
+            "direccion_real": 240,
+            "muestras_entrenamiento": 112,
+            "muestras_validacion": 24,
+            "muestras_prueba": 24,
+            "matrices_unicas_totales": 160
+        },
+        {
+            "etiqueta": 31,
+            "caracter": "V",
+            "direccion_real": 248,
+            "muestras_entrenamiento": 109,
+            "muestras_validacion": 23,
+            "muestras_prueba": 25,
+            "matrices_unicas_totales": 157
+        },
+        {
+            "etiqueta": 32,
+            "caracter": "W",
+            "direccion_real": 256,
+            "muestras_entrenamiento": 122,
+            "muestras_validacion": 26,
+            "muestras_prueba": 27,
+            "matrices_unicas_totales": 175
+        },
+        {
+            "etiqueta": 33,
+            "caracter": "X",
+            "direccion_real": 264,
+            "muestras_entrenamiento": 102,
+            "muestras_validacion": 21,
+            "muestras_prueba": 23,
+            "matrices_unicas_totales": 146
+        },
+        {
+            "etiqueta": 34,
+            "caracter": "Y",
+            "direccion_real": 272,
+            "muestras_entrenamiento": 91,
+            "muestras_validacion": 19,
+            "muestras_prueba": 21,
+            "matrices_unicas_totales": 131
+        },
+        {
+            "etiqueta": 35,
+            "caracter": "Z",
+            "direccion_real": 280,
+            "muestras_entrenamiento": 115,
+            "muestras_validacion": 24,
+            "muestras_prueba": 26,
+            "matrices_unicas_totales": 165
+        }
+    ]
+}

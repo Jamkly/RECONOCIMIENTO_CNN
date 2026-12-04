@@ -1,0 +1,58 @@
+{
+    "etapa": 9,
+    "version": "CNN V3",
+    "muestras_prueba": 1020,
+    "resultados_modelos": {
+        "COMPACTA": {
+            "accuracy": 0.9931372549019608,
+            "loss": 0.013694540597498417,
+            "macro_precision": 0.9946575316286359,
+            "macro_recall": 0.9938825188825189,
+            "macro_f1": 0.9941117224085585,
+            "weighted_f1": 0.993098799412101,
+            "tiempo_inferencia": 0.8779639000003954,
+            "ms_por_muestra": 0.8607489215690151
+        },
+        "PROFUNDA": {
+            "accuracy": 0.9950980392156863,
+            "loss": 0.008904141373932362,
+            "macro_precision": 0.9961441047524262,
+            "macro_recall": 0.9958529958529958,
+            "macro_f1": 0.9959325401757915,
+            "weighted_f1": 0.9950932782314902,
+            "tiempo_inferencia": 0.2131107000004704,
+            "ms_por_muestra": 0.20893205882399057
+        }
+    },
+    "pruebas_desplazamiento": {
+        "COMPACTA": {
+            "1_casilla": {
+                "muestras": 18,
+                "accuracy": 1.0
+            },
+            "2_casillas_rectas": {
+                "muestras": 3,
+                "accuracy": 1.0
+            },
+            "2_casillas_diagonales": {
+                "muestras": 10,
+                "accuracy": 1.0
+            }
+        },
+        "PROFUNDA": {
+            "1_casilla": {
+                "muestras": 18,
+                "accuracy": 1.0
+            },
+            "2_casillas_rectas": {
+                "muestras": 3,
+                "accuracy": 1.0
+            },
+            "2_casillas_diagonales": {
+                "muestras": 10,
+                "accuracy": 1.0
+            }
+        }
+    },
+    "tiempo_total": 7.690786499999376
+}
