@@ -1,0 +1,73 @@
+CNN EPROM SYSTEM V3 - INTERFAZ ACTUALIZADA · ETAPA A
+====================================================
+
+REGLA DE INTEGRIDAD
+-------------------
+Esta interfaz NO entrena, reajusta, sobrescribe ni guarda los modelos V3 existentes.
+Los archivos cnn_compacta_v3.keras y cnn_profunda_v3.keras se cargan únicamente
+para inferencia. El dataset V3 y sus metadatos se consultan en modo de lectura.
+No se ejecuta entrenamiento online ni se abre comunicación serial.
+
+REQUISITOS
+----------
+- Windows 10/11
+- Python 3.12 dentro del entorno virtual del proyecto
+- PySide6
+- TensorFlow/Keras (para ejecutar inferencias)
+- NumPy
+- Archivos originales del proyecto en sus rutas habituales
+
+UBICACION
+---------
+Extraer/reemplazar la carpeta "interfaz" directamente en la raíz de:
+SISTEMA_CNN_V2
+
+La estructura debe quedar:
+SISTEMA_CNN_V2/
+    interfaz/
+    src/
+    modelos/
+    datos/
+    memoria/
+    resultados/
+
+EJECUCION
+--------
+Desde PowerShell, situado en la raíz de SISTEMA_CNN_V2:
+
+    ..\.venv\Scripts\python.exe .\interfaz\main.py
+
+CAMBIOS DE ESTA VERSION
+-----------------------
+1. Inicio: ilustración vectorial de matriz 8x8 -> CNN -> EPROM y glosario técnico.
+2. Reconocimiento: editor de matriz con clic y arrastre para pintar/borrar bits.
+3. Reconocimiento: espacio para la tercera CNN y para la respuesta física; ambos
+   aparecen claramente como pendientes, sin predicciones ficticias.
+4. Entrenamiento: consulta por pestañas, curvas adaptables, matrices de confusión
+   y métricas por carácter.
+5. Datos: distribución, metadatos y explorador de muestras reales del NPZ V3.
+6. Datos: pestaña separada para el futuro dataset de la CNN emuladora.
+7. Robustez: explicación de cada perturbación, metodología y limitaciones.
+8. Cámara y hardware: espacio reservado para la integración del equipo.
+
+FUENTES DE DATOS
+----------------
+- Patrones: memoria\patrones.json
+- Dataset compartido de reconocimiento: datos\reconocimiento\v3\dataset_reconocimiento_v3.npz
+- Metadatos: datos\reconocimiento\v3\metadatos_dataset_v3.json
+- Entrenamiento: resultados\reconocimiento\v3\etapa8\resumen_entrenamiento_v3.json
+- Evaluación: resultados\reconocimiento\v3\etapa9\evaluacion_final_v3.json
+- Matrices de confusión: resultados\reconocimiento\v3\etapa9\matriz_confusion_*.png
+- Robustez: resultados\reconocimiento\v3\etapa10_robustez_final\resumen_robustez_final.json
+
+NOTAS
+-----
+- Las dos CNN V3 permanecen intactas. No hay botones de entrenamiento ni guardado.
+- La matriz se entrega como float32 con valores 0/1. No dividir entre 255.
+- El dataset V3 es compartido por CNN compacta y CNN profunda.
+- La tercera CNN no se considera entrenada hasta que exista su modelo y sus
+  resultados reales. La interfaz no inventa salidas ni datos.
+- La pestaña Cámara y hardware es una reserva visual; todavía no abre puertos
+  seriales ni envía datos a Arduino.
+- Si un archivo de resultados falta, la pestaña correspondiente lo indicará.
+- La primera inferencia puede tardar más por la carga inicial de TensorFlow.

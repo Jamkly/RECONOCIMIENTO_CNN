@@ -1,0 +1,218 @@
+[
+    {
+        "etiqueta": 0,
+        "caracter": "0",
+        "direccion_real": 0,
+        "direccion_hex": "0x000"
+    },
+    {
+        "etiqueta": 1,
+        "caracter": "1",
+        "direccion_real": 8,
+        "direccion_hex": "0x008"
+    },
+    {
+        "etiqueta": 2,
+        "caracter": "2",
+        "direccion_real": 16,
+        "direccion_hex": "0x010"
+    },
+    {
+        "etiqueta": 3,
+        "caracter": "3",
+        "direccion_real": 24,
+        "direccion_hex": "0x018"
+    },
+    {
+        "etiqueta": 4,
+        "caracter": "4",
+        "direccion_real": 32,
+        "direccion_hex": "0x020"
+    },
+    {
+        "etiqueta": 5,
+        "caracter": "5",
+        "direccion_real": 40,
+        "direccion_hex": "0x028"
+    },
+    {
+        "etiqueta": 6,
+        "caracter": "6",
+        "direccion_real": 48,
+        "direccion_hex": "0x030"
+    },
+    {
+        "etiqueta": 7,
+        "caracter": "7",
+        "direccion_real": 56,
+        "direccion_hex": "0x038"
+    },
+    {
+        "etiqueta": 8,
+        "caracter": "8",
+        "direccion_real": 64,
+        "direccion_hex": "0x040"
+    },
+    {
+        "etiqueta": 9,
+        "caracter": "9",
+        "direccion_real": 72,
+        "direccion_hex": "0x048"
+    },
+    {
+        "etiqueta": 10,
+        "caracter": "A",
+        "direccion_real": 80,
+        "direccion_hex": "0x050"
+    },
+    {
+        "etiqueta": 11,
+        "caracter": "B",
+        "direccion_real": 88,
+        "direccion_hex": "0x058"
+    },
+    {
+        "etiqueta": 12,
+        "caracter": "C",
+        "direccion_real": 96,
+        "direccion_hex": "0x060"
+    },
+    {
+        "etiqueta": 13,
+        "caracter": "D",
+        "direccion_real": 104,
+        "direccion_hex": "0x068"
+    },
+    {
+        "etiqueta": 14,
+        "caracter": "E",
+        "direccion_real": 112,
+        "direccion_hex": "0x070"
+    },
+    {
+        "etiqueta": 15,
+        "caracter": "F",
+        "direccion_real": 120,
+        "direccion_hex": "0x078"
+    },
+    {
+        "etiqueta": 16,
+        "caracter": "G",
+        "direccion_real": 128,
+        "direccion_hex": "0x080"
+    },
+    {
+        "etiqueta": 17,
+        "caracter": "H",
+        "direccion_real": 136,
+        "direccion_hex": "0x088"
+    },
+    {
+        "etiqueta": 18,
+        "caracter": "I",
+        "direccion_real": 144,
+        "direccion_hex": "0x090"
+    },
+    {
+        "etiqueta": 19,
+        "caracter": "J",
+        "direccion_real": 152,
+        "direccion_hex": "0x098"
+    },
+    {
+        "etiqueta": 20,
+        "caracter": "K",
+        "direccion_real": 160,
+        "direccion_hex": "0x0A0"
+    },
+    {
+        "etiqueta": 21,
+        "caracter": "L",
+        "direccion_real": 168,
+        "direccion_hex": "0x0A8"
+    },
+    {
+        "etiqueta": 22,
+        "caracter": "M",
+        "direccion_real": 176,
+        "direccion_hex": "0x0B0"
+    },
+    {
+        "etiqueta": 23,
+        "caracter": "N",
+        "direccion_real": 184,
+        "direccion_hex": "0x0B8"
+    },
+    {
+        "etiqueta": 24,
+        "caracter": "O",
+        "direccion_real": 192,
+        "direccion_hex": "0x0C0"
+    },
+    {
+        "etiqueta": 25,
+        "caracter": "P",
+        "direccion_real": 200,
+        "direccion_hex": "0x0C8"
+    },
+    {
+        "etiqueta": 26,
+        "caracter": "Q",
+        "direccion_real": 208,
+        "direccion_hex": "0x0D0"
+    },
+    {
+        "etiqueta": 27,
+        "caracter": "R",
+        "direccion_real": 216,
+        "direccion_hex": "0x0D8"
+    },
+    {
+        "etiqueta": 28,
+        "caracter": "S",
+        "direccion_real": 224,
+        "direccion_hex": "0x0E0"
+    },
+    {
+        "etiqueta": 29,
+        "caracter": "T",
+        "direccion_real": 232,
+        "direccion_hex": "0x0E8"
+    },
+    {
+        "etiqueta": 30,
+        "caracter": "U",
+        "direccion_real": 240,
+        "direccion_hex": "0x0F0"
+    },
+    {
+        "etiqueta": 31,
+        "caracter": "V",
+        "direccion_real": 248,
+        "direccion_hex": "0x0F8"
+    },
+    {
+        "etiqueta": 32,
+        "caracter": "W",
+        "direccion_real": 256,
+        "direccion_hex": "0x100"
+    },
+    {
+        "etiqueta": 33,
+        "caracter": "X",
+        "direccion_real": 264,
+        "direccion_hex": "0x108"
+    },
+    {
+        "etiqueta": 34,
+        "caracter": "Y",
+        "direccion_real": 272,
+        "direccion_hex": "0x110"
+    },
+    {
+        "etiqueta": 35,
+        "caracter": "Z",
+        "direccion_real": 280,
+        "direccion_hex": "0x118"
+    }
+]

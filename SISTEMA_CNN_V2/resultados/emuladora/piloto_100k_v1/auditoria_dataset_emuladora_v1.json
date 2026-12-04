@@ -1,0 +1,272 @@
+{
+    "nombre": "Auditoria del dataset piloto de la CNN emuladora",
+    "version": "B3-auditoria-v1",
+    "estado": "APTO_PARA_ENTRENAR",
+    "muestras": 100000,
+    "matrices_unicas": 100000,
+    "duplicados": 0,
+    "forma_X": [
+        100000,
+        8,
+        8,
+        1
+    ],
+    "tipo_X": "uint8",
+    "rango_X": [
+        0,
+        1
+    ],
+    "clases": 36,
+    "rango_etiquetas": [
+        0,
+        35
+    ],
+    "empates": 38284,
+    "porcentaje_empates": 38.284,
+    "distancia_minima": {
+        "minima": 12,
+        "maxima": 41,
+        "media": 26.82112,
+        "mediana": 27.0
+    },
+    "ganadores_por_muestra": {
+        "minimo": 1,
+        "maximo": 14
+    },
+    "recomparacion_hamming": {
+        "muestras_verificadas": 100000,
+        "discrepancias": {
+            "etiqueta": 0,
+            "direccion_real": 0,
+            "distancia_minima": 0,
+            "empate": 0,
+            "cantidad_ganadores": 0
+        },
+        "coincidencia_total": true
+    },
+    "verificacion_rom": {
+        "archivo_encontrado": true,
+        "sha256_actual": "660f530f8a6e06515956a09f1c555b719292581b42feb790f5b2743823720e51",
+        "sha256_metadatos": "660f530f8a6e06515956a09f1c555b719292581b42feb790f5b2743823720e51",
+        "coincide": true
+    },
+    "distribucion_clases": {
+        "0": {
+            "caracter": "0",
+            "direccion_real": 0,
+            "muestras": 4746,
+            "porcentaje": 4.746
+        },
+        "1": {
+            "caracter": "1",
+            "direccion_real": 8,
+            "muestras": 7596,
+            "porcentaje": 7.596
+        },
+        "2": {
+            "caracter": "2",
+            "direccion_real": 16,
+            "muestras": 5592,
+            "porcentaje": 5.592
+        },
+        "3": {
+            "caracter": "3",
+            "direccion_real": 24,
+            "muestras": 1533,
+            "porcentaje": 1.533
+        },
+        "4": {
+            "caracter": "4",
+            "direccion_real": 32,
+            "muestras": 9921,
+            "porcentaje": 9.921000000000001
+        },
+        "5": {
+            "caracter": "5",
+            "direccion_real": 40,
+            "muestras": 4534,
+            "porcentaje": 4.534
+        },
+        "6": {
+            "caracter": "6",
+            "direccion_real": 48,
+            "muestras": 1717,
+            "porcentaje": 1.717
+        },
+        "7": {
+            "caracter": "7",
+            "direccion_real": 56,
+            "muestras": 4522,
+            "porcentaje": 4.522
+        },
+        "8": {
+            "caracter": "8",
+            "direccion_real": 64,
+            "muestras": 1358,
+            "porcentaje": 1.358
+        },
+        "9": {
+            "caracter": "9",
+            "direccion_real": 72,
+            "muestras": 1799,
+            "porcentaje": 1.799
+        },
+        "10": {
+            "caracter": "A",
+            "direccion_real": 80,
+            "muestras": 2714,
+            "porcentaje": 2.714
+        },
+        "11": {
+            "caracter": "B",
+            "direccion_real": 88,
+            "muestras": 1265,
+            "porcentaje": 1.265
+        },
+        "12": {
+            "caracter": "C",
+            "direccion_real": 96,
+            "muestras": 1781,
+            "porcentaje": 1.781
+        },
+        "13": {
+            "caracter": "D",
+            "direccion_real": 104,
+            "muestras": 1207,
+            "porcentaje": 1.207
+        },
+        "14": {
+            "caracter": "E",
+            "direccion_real": 112,
+            "muestras": 2238,
+            "porcentaje": 2.238
+        },
+        "15": {
+            "caracter": "F",
+            "direccion_real": 120,
+            "muestras": 1814,
+            "porcentaje": 1.814
+        },
+        "16": {
+            "caracter": "G",
+            "direccion_real": 128,
+            "muestras": 724,
+            "porcentaje": 0.724
+        },
+        "17": {
+            "caracter": "H",
+            "direccion_real": 136,
+            "muestras": 3432,
+            "porcentaje": 3.4320000000000004
+        },
+        "18": {
+            "caracter": "I",
+            "direccion_real": 144,
+            "muestras": 3051,
+            "porcentaje": 3.0509999999999997
+        },
+        "19": {
+            "caracter": "J",
+            "direccion_real": 152,
+            "muestras": 2681,
+            "porcentaje": 2.681
+        },
+        "20": {
+            "caracter": "K",
+            "direccion_real": 160,
+            "muestras": 3881,
+            "porcentaje": 3.881
+        },
+        "21": {
+            "caracter": "L",
+            "direccion_real": 168,
+            "muestras": 3190,
+            "porcentaje": 3.19
+        },
+        "22": {
+            "caracter": "M",
+            "direccion_real": 176,
+            "muestras": 4842,
+            "porcentaje": 4.842
+        },
+        "23": {
+            "caracter": "N",
+            "direccion_real": 184,
+            "muestras": 1876,
+            "porcentaje": 1.876
+        },
+        "24": {
+            "caracter": "O",
+            "direccion_real": 192,
+            "muestras": 389,
+            "porcentaje": 0.38899999999999996
+        },
+        "25": {
+            "caracter": "P",
+            "direccion_real": 200,
+            "muestras": 1669,
+            "porcentaje": 1.669
+        },
+        "26": {
+            "caracter": "Q",
+            "direccion_real": 208,
+            "muestras": 1516,
+            "porcentaje": 1.516
+        },
+        "27": {
+            "caracter": "R",
+            "direccion_real": 216,
+            "muestras": 701,
+            "porcentaje": 0.701
+        },
+        "28": {
+            "caracter": "S",
+            "direccion_real": 224,
+            "muestras": 515,
+            "porcentaje": 0.515
+        },
+        "29": {
+            "caracter": "T",
+            "direccion_real": 232,
+            "muestras": 2291,
+            "porcentaje": 2.291
+        },
+        "30": {
+            "caracter": "U",
+            "direccion_real": 240,
+            "muestras": 1017,
+            "porcentaje": 1.0170000000000001
+        },
+        "31": {
+            "caracter": "V",
+            "direccion_real": 248,
+            "muestras": 2993,
+            "porcentaje": 2.993
+        },
+        "32": {
+            "caracter": "W",
+            "direccion_real": 256,
+            "muestras": 2008,
+            "porcentaje": 2.008
+        },
+        "33": {
+            "caracter": "X",
+            "direccion_real": 264,
+            "muestras": 3391,
+            "porcentaje": 3.3910000000000005
+        },
+        "34": {
+            "caracter": "Y",
+            "direccion_real": 272,
+            "muestras": 3381,
+            "porcentaje": 3.381
+        },
+        "35": {
+            "caracter": "Z",
+            "direccion_real": 280,
+            "muestras": 2115,
+            "porcentaje": 2.1149999999999998
+        }
+    },
+    "errores": []
+}

@@ -1,0 +1,5 @@
+{
+    "variante": "sin_pesos",
+    "modelo": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\modelos\\emuladora\\piloto_v1\\sin_pesos\\cnn_emuladora_sin_pesos_v1.keras",
+    "criterio": "Seleccion basada exclusivamente en validacion. No se evaluo el conjunto de prueba."
+}

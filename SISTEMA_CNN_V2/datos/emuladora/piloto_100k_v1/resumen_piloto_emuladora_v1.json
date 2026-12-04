@@ -1,0 +1,374 @@
+{
+    "nombre": "Dataset piloto de la CNN emuladora",
+    "version": "B2-piloto-v1",
+    "estado": "PILOTO - pendiente de análisis antes del entrenamiento",
+    "fecha_generacion": "2026-12-04T16:09:47.603410-04:00",
+    "procedencia": {
+        "tipo": "sintetico",
+        "descripcion": "Matrices aleatorias generadas por software y etiquetadas mediante el comparador matematico basado en distancia de Hamming.",
+        "capturado_de_hardware_fisico": false,
+        "distribucion_entrada": "64 bits Bernoulli independientes con P(1)=0.5",
+        "semilla": 20261204
+    },
+    "referencia": {
+        "archivo_memoria": "num_mayus.bin",
+        "sha256_memoria": "660f530f8a6e06515956a09f1c555b719292581b42feb790f5b2743823720e51",
+        "numero_patrones": 36,
+        "dimension_matriz": [
+            8,
+            8
+        ],
+        "bits_por_matriz": 64,
+        "orden_bits": "MSB primero",
+        "caracteres": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "etiquetado": {
+        "algoritmo": "XOR bit a bit, suma de bits diferentes y seleccion del minimo de distancia de Hamming.",
+        "criterio_desempate": "Seleccionar el patron empatado con menor direccion real EPROM.",
+        "formato_bin": "9 bytes por registro: 8 bytes de matriz + 1 byte de etiqueta de clase (0..35). El ultimo byte NO es la direccion fisica.",
+        "direccion_fisica": "Se conserva por separado como uint16 en el NPZ y como decimal/hex en el CSV."
+    },
+    "cantidad_muestras": 100000,
+    "cantidad_matrices_unicas": 100000,
+    "duplicados_de_entrada": 0,
+    "bytes_por_registro_bin": 9,
+    "tamano_bin_bytes": 900000,
+    "tamano_bin_esperado_bytes": 900000,
+    "distancia_hamming_minima": {
+        "media": 26.82112,
+        "mediana": 27.0,
+        "minima": 12,
+        "maxima": 41,
+        "similitud_media_por_bits": 58.092,
+        "histograma": {
+            "12": 1,
+            "13": 2,
+            "14": 6,
+            "15": 20,
+            "16": 62,
+            "17": 154,
+            "18": 329,
+            "19": 727,
+            "20": 1372,
+            "21": 2454,
+            "22": 4157,
+            "23": 6012,
+            "24": 8291,
+            "25": 10391,
+            "26": 11687,
+            "27": 12346,
+            "28": 11568,
+            "29": 9928,
+            "30": 7755,
+            "31": 5390,
+            "32": 3419,
+            "33": 2099,
+            "34": 1055,
+            "35": 471,
+            "36": 200,
+            "37": 73,
+            "38": 22,
+            "39": 6,
+            "40": 2,
+            "41": 1
+        }
+    },
+    "empates": {
+        "cantidad": 38284,
+        "porcentaje": 38.284,
+        "sin_empate": 61716,
+        "histograma_numero_ganadores": {
+            "1": 61716,
+            "2": 21629,
+            "3": 9096,
+            "4": 4034,
+            "5": 1930,
+            "6": 864,
+            "7": 441,
+            "8": 176,
+            "9": 68,
+            "10": 25,
+            "11": 16,
+            "12": 3,
+            "13": 1,
+            "14": 1
+        },
+        "maximo_patrones_empatados": 14
+    },
+    "distribucion_clases": {
+        "0": {
+            "etiqueta": 0,
+            "direccion_real_decimal": 0,
+            "direccion_real_hex": "0x000",
+            "muestras": 4746,
+            "porcentaje": 4.746
+        },
+        "1": {
+            "etiqueta": 1,
+            "direccion_real_decimal": 8,
+            "direccion_real_hex": "0x008",
+            "muestras": 7596,
+            "porcentaje": 7.596
+        },
+        "2": {
+            "etiqueta": 2,
+            "direccion_real_decimal": 16,
+            "direccion_real_hex": "0x010",
+            "muestras": 5592,
+            "porcentaje": 5.592
+        },
+        "3": {
+            "etiqueta": 3,
+            "direccion_real_decimal": 24,
+            "direccion_real_hex": "0x018",
+            "muestras": 1533,
+            "porcentaje": 1.533
+        },
+        "4": {
+            "etiqueta": 4,
+            "direccion_real_decimal": 32,
+            "direccion_real_hex": "0x020",
+            "muestras": 9921,
+            "porcentaje": 9.921
+        },
+        "5": {
+            "etiqueta": 5,
+            "direccion_real_decimal": 40,
+            "direccion_real_hex": "0x028",
+            "muestras": 4534,
+            "porcentaje": 4.534
+        },
+        "6": {
+            "etiqueta": 6,
+            "direccion_real_decimal": 48,
+            "direccion_real_hex": "0x030",
+            "muestras": 1717,
+            "porcentaje": 1.717
+        },
+        "7": {
+            "etiqueta": 7,
+            "direccion_real_decimal": 56,
+            "direccion_real_hex": "0x038",
+            "muestras": 4522,
+            "porcentaje": 4.522
+        },
+        "8": {
+            "etiqueta": 8,
+            "direccion_real_decimal": 64,
+            "direccion_real_hex": "0x040",
+            "muestras": 1358,
+            "porcentaje": 1.358
+        },
+        "9": {
+            "etiqueta": 9,
+            "direccion_real_decimal": 72,
+            "direccion_real_hex": "0x048",
+            "muestras": 1799,
+            "porcentaje": 1.799
+        },
+        "A": {
+            "etiqueta": 10,
+            "direccion_real_decimal": 80,
+            "direccion_real_hex": "0x050",
+            "muestras": 2714,
+            "porcentaje": 2.714
+        },
+        "B": {
+            "etiqueta": 11,
+            "direccion_real_decimal": 88,
+            "direccion_real_hex": "0x058",
+            "muestras": 1265,
+            "porcentaje": 1.265
+        },
+        "C": {
+            "etiqueta": 12,
+            "direccion_real_decimal": 96,
+            "direccion_real_hex": "0x060",
+            "muestras": 1781,
+            "porcentaje": 1.781
+        },
+        "D": {
+            "etiqueta": 13,
+            "direccion_real_decimal": 104,
+            "direccion_real_hex": "0x068",
+            "muestras": 1207,
+            "porcentaje": 1.207
+        },
+        "E": {
+            "etiqueta": 14,
+            "direccion_real_decimal": 112,
+            "direccion_real_hex": "0x070",
+            "muestras": 2238,
+            "porcentaje": 2.238
+        },
+        "F": {
+            "etiqueta": 15,
+            "direccion_real_decimal": 120,
+            "direccion_real_hex": "0x078",
+            "muestras": 1814,
+            "porcentaje": 1.814
+        },
+        "G": {
+            "etiqueta": 16,
+            "direccion_real_decimal": 128,
+            "direccion_real_hex": "0x080",
+            "muestras": 724,
+            "porcentaje": 0.724
+        },
+        "H": {
+            "etiqueta": 17,
+            "direccion_real_decimal": 136,
+            "direccion_real_hex": "0x088",
+            "muestras": 3432,
+            "porcentaje": 3.432
+        },
+        "I": {
+            "etiqueta": 18,
+            "direccion_real_decimal": 144,
+            "direccion_real_hex": "0x090",
+            "muestras": 3051,
+            "porcentaje": 3.051
+        },
+        "J": {
+            "etiqueta": 19,
+            "direccion_real_decimal": 152,
+            "direccion_real_hex": "0x098",
+            "muestras": 2681,
+            "porcentaje": 2.681
+        },
+        "K": {
+            "etiqueta": 20,
+            "direccion_real_decimal": 160,
+            "direccion_real_hex": "0x0A0",
+            "muestras": 3881,
+            "porcentaje": 3.881
+        },
+        "L": {
+            "etiqueta": 21,
+            "direccion_real_decimal": 168,
+            "direccion_real_hex": "0x0A8",
+            "muestras": 3190,
+            "porcentaje": 3.19
+        },
+        "M": {
+            "etiqueta": 22,
+            "direccion_real_decimal": 176,
+            "direccion_real_hex": "0x0B0",
+            "muestras": 4842,
+            "porcentaje": 4.842
+        },
+        "N": {
+            "etiqueta": 23,
+            "direccion_real_decimal": 184,
+            "direccion_real_hex": "0x0B8",
+            "muestras": 1876,
+            "porcentaje": 1.876
+        },
+        "O": {
+            "etiqueta": 24,
+            "direccion_real_decimal": 192,
+            "direccion_real_hex": "0x0C0",
+            "muestras": 389,
+            "porcentaje": 0.389
+        },
+        "P": {
+            "etiqueta": 25,
+            "direccion_real_decimal": 200,
+            "direccion_real_hex": "0x0C8",
+            "muestras": 1669,
+            "porcentaje": 1.669
+        },
+        "Q": {
+            "etiqueta": 26,
+            "direccion_real_decimal": 208,
+            "direccion_real_hex": "0x0D0",
+            "muestras": 1516,
+            "porcentaje": 1.516
+        },
+        "R": {
+            "etiqueta": 27,
+            "direccion_real_decimal": 216,
+            "direccion_real_hex": "0x0D8",
+            "muestras": 701,
+            "porcentaje": 0.701
+        },
+        "S": {
+            "etiqueta": 28,
+            "direccion_real_decimal": 224,
+            "direccion_real_hex": "0x0E0",
+            "muestras": 515,
+            "porcentaje": 0.515
+        },
+        "T": {
+            "etiqueta": 29,
+            "direccion_real_decimal": 232,
+            "direccion_real_hex": "0x0E8",
+            "muestras": 2291,
+            "porcentaje": 2.291
+        },
+        "U": {
+            "etiqueta": 30,
+            "direccion_real_decimal": 240,
+            "direccion_real_hex": "0x0F0",
+            "muestras": 1017,
+            "porcentaje": 1.017
+        },
+        "V": {
+            "etiqueta": 31,
+            "direccion_real_decimal": 248,
+            "direccion_real_hex": "0x0F8",
+            "muestras": 2993,
+            "porcentaje": 2.993
+        },
+        "W": {
+            "etiqueta": 32,
+            "direccion_real_decimal": 256,
+            "direccion_real_hex": "0x100",
+            "muestras": 2008,
+            "porcentaje": 2.008
+        },
+        "X": {
+            "etiqueta": 33,
+            "direccion_real_decimal": 264,
+            "direccion_real_hex": "0x108",
+            "muestras": 3391,
+            "porcentaje": 3.391
+        },
+        "Y": {
+            "etiqueta": 34,
+            "direccion_real_decimal": 272,
+            "direccion_real_hex": "0x110",
+            "muestras": 3381,
+            "porcentaje": 3.381
+        },
+        "Z": {
+            "etiqueta": 35,
+            "direccion_real_decimal": 280,
+            "direccion_real_hex": "0x118",
+            "muestras": 2115,
+            "porcentaje": 2.115
+        }
+    },
+    "validacion": {
+        "36_patrones_originales_reconocidos_a_distancia_cero": true,
+        "comparacion_vectorizada_vs_comparador": {
+            "muestras_contrastadas": 256,
+            "etiquetas_coincidentes": 256,
+            "direcciones_coincidentes": 256,
+            "coincidencia": 1.0
+        },
+        "empaquetado_8_bytes_verificado": true,
+        "correspondencia_etiqueta_direccion_verificada": true,
+        "tamano_bin_verificado": true
+    },
+    "archivos": {
+        "npz": "dataset_piloto_emuladora_v1.npz",
+        "bin_9_bytes": "registros_piloto_9bytes_v1.bin",
+        "csv_muestras": "muestras_piloto_emuladora_v1.csv",
+        "csv_distribucion": "distribucion_clases_piloto_v1.csv",
+        "grafico_distribucion": "distribucion_clases_piloto_v1.png",
+        "grafico_ejemplos": "ejemplos_matrices_piloto_v1.png",
+        "grafico_distancias_empates": "distancias_y_empates_piloto_v1.png"
+    },
+    "tiempo_generacion_segundos": 11.398641199994017
+}
