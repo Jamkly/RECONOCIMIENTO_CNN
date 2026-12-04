@@ -1,0 +1,52 @@
+{
+  "etapa": "8 - entrenamiento offline",
+  "dataset": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\datos\\reconocimiento\\v3\\dataset_reconocimiento_v3.npz",
+  "conjunto_prueba_utilizado": false,
+  "configuracion": {
+    "semilla": 42,
+    "epocas_maximas": 100,
+    "batch_size": 32,
+    "learning_rate_inicial": 0.001,
+    "early_stopping_patience": 12,
+    "reduce_lr_patience": 5,
+    "min_learning_rate": 1e-06,
+    "balanceo": "class_weight calculado sobre y_train",
+    "entrada": "float32 0/1; no dividir entre 255"
+  },
+  "resultados": {
+    "compacta": {
+      "arquitectura": "compacta",
+      "nombre_modelo": "CNN_compacta_8x8",
+      "parametros": 51540,
+      "epocas_ejecutadas": 41,
+      "mejor_epoca_por_val_loss": 29,
+      "mejor_val_loss_historial": 0.058811768889427185,
+      "evaluacion_modelo_guardado_validacion": {
+        "accuracy": 0.9948239922523499,
+        "loss": 0.058811768889427185
+      },
+      "tiempo_entrenamiento_segundos": 32.68424799999957,
+      "modelo_guardado": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\modelos\\v3\\cnn_compacta_v3.keras",
+      "grafica": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\curvas_compacta_v3.png",
+      "historial_json": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\historial_compacta_v3.json",
+      "registro_csv": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\registro_compacta_v3.csv"
+    },
+    "profunda": {
+      "arquitectura": "profunda",
+      "nombre_modelo": "CNN_profunda_8x8",
+      "parametros": 88204,
+      "epocas_ejecutadas": 39,
+      "mejor_epoca_por_val_loss": 27,
+      "mejor_val_loss_historial": 0.07163794338703156,
+      "evaluacion_modelo_guardado_validacion": {
+        "accuracy": 0.9979296326637268,
+        "loss": 0.07163794338703156
+      },
+      "tiempo_entrenamiento_segundos": 26.972245099999782,
+      "modelo_guardado": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\modelos\\v3\\cnn_profunda_v3.keras",
+      "grafica": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\curvas_profunda_v3.png",
+      "historial_json": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\historial_profunda_v3.json",
+      "registro_csv": "C:\\Users\\BEMJAMIN\\OneDrive\\Documents\\SEXTO SEMESTRE\\ETN 821\\RECONOCIMIENTO_CNN\\SISTEMA_CNN_V2\\resultados\\reconocimiento\\v3\\etapa8\\registro_profunda_v3.csv"
+    }
+  }
+}

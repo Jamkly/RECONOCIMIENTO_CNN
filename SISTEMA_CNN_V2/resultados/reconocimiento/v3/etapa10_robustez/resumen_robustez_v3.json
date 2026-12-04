@@ -1,0 +1,124 @@
+{
+    "version": "CNN V3",
+    "etapa": "10 - Robustez",
+    "semilla": 20261204,
+    "muestras_objetivo_por_clase_y_grupo": 12,
+    "intentos_maximos_por_clase": 2500,
+    "patrones_base": 36,
+    "matrices_conocidas_excluidas": 6561,
+    "duplicados_dataset_excluidos": 2777,
+    "matrices_ambiguas_descartadas": 17,
+    "muestras_aceptadas": 1773,
+    "distribucion_grupos": {
+        "alteracion_1_pixel": 210,
+        "alteracion_2_pixel": 424,
+        "alteracion_3_pixel": 430,
+        "combinacion_desplazamiento_y_pixel": 395,
+        "segmento_eliminado_2_pixeles": 162,
+        "segmento_eliminado_3_pixeles": 152
+    },
+    "resultados_modelos": {
+        "COMPACTA": {
+            "alteracion_1_pixel": {
+                "accuracy": 0.9952380952380953,
+                "macro_f1_clases_presentes": 0.9957264957264957,
+                "confianza_media": 0.997894287109375,
+                "muestras": 210,
+                "tiempo_inferencia_segundos": 0.32886180000787135,
+                "ms_por_muestra": 1.566008571466054
+            },
+            "alteracion_2_pixel": {
+                "accuracy": 0.9622641509433962,
+                "macro_f1_clases_presentes": 0.9622341828863568,
+                "confianza_media": 0.9849745631217957,
+                "muestras": 424,
+                "tiempo_inferencia_segundos": 0.1297779000014998,
+                "ms_por_muestra": 0.30607995283372597
+            },
+            "alteracion_3_pixel": {
+                "accuracy": 0.9348837209302325,
+                "macro_f1_clases_presentes": 0.9333092015338393,
+                "confianza_media": 0.9734775424003601,
+                "muestras": 430,
+                "tiempo_inferencia_segundos": 0.09858799999346957,
+                "ms_por_muestra": 0.2292744185894641
+            },
+            "segmento_eliminado_2_pixeles": {
+                "accuracy": 0.9012345679012346,
+                "macro_f1_clases_presentes": 0.8925116335333053,
+                "confianza_media": 0.972632884979248,
+                "muestras": 162,
+                "tiempo_inferencia_segundos": 0.0811773000023095,
+                "ms_por_muestra": 0.5010944444587005
+            },
+            "segmento_eliminado_3_pixeles": {
+                "accuracy": 0.743421052631579,
+                "macro_f1_clases_presentes": 0.7298643526713703,
+                "confianza_media": 0.9169250130653381,
+                "muestras": 152,
+                "tiempo_inferencia_segundos": 0.08471629999985453,
+                "ms_por_muestra": 0.5573440789464114
+            },
+            "combinacion_desplazamiento_y_pixel": {
+                "accuracy": 0.9848101265822785,
+                "macro_f1_clases_presentes": 0.9851478030825856,
+                "confianza_media": 0.9921090006828308,
+                "muestras": 395,
+                "tiempo_inferencia_segundos": 0.10018570000829641,
+                "ms_por_muestra": 0.2536346835653074
+            }
+        },
+        "PROFUNDA": {
+            "alteracion_1_pixel": {
+                "accuracy": 0.9952380952380953,
+                "macro_f1_clases_presentes": 0.9957264957264957,
+                "confianza_media": 0.9980947375297546,
+                "muestras": 210,
+                "tiempo_inferencia_segundos": 0.13578719999350142,
+                "ms_por_muestra": 0.6466057142547686
+            },
+            "alteracion_2_pixel": {
+                "accuracy": 0.9787735849056604,
+                "macro_f1_clases_presentes": 0.9788263065436978,
+                "confianza_media": 0.9876750707626343,
+                "muestras": 424,
+                "tiempo_inferencia_segundos": 0.10011990000202786,
+                "ms_por_muestra": 0.2361318396274242
+            },
+            "alteracion_3_pixel": {
+                "accuracy": 0.9511627906976744,
+                "macro_f1_clases_presentes": 0.9505507509130697,
+                "confianza_media": 0.9862902164459229,
+                "muestras": 430,
+                "tiempo_inferencia_segundos": 0.09914649999700487,
+                "ms_por_muestra": 0.23057325580698806
+            },
+            "segmento_eliminado_2_pixeles": {
+                "accuracy": 0.9567901234567902,
+                "macro_f1_clases_presentes": 0.9527582257974415,
+                "confianza_media": 0.9801133871078491,
+                "muestras": 162,
+                "tiempo_inferencia_segundos": 0.08453029999509454,
+                "ms_por_muestra": 0.5217919752783613
+            },
+            "segmento_eliminado_3_pixeles": {
+                "accuracy": 0.8355263157894737,
+                "macro_f1_clases_presentes": 0.8246341649979422,
+                "confianza_media": 0.9624267220497131,
+                "muestras": 152,
+                "tiempo_inferencia_segundos": 0.07999980000022333,
+                "ms_por_muestra": 0.5263144736856799
+            },
+            "combinacion_desplazamiento_y_pixel": {
+                "accuracy": 0.9822784810126582,
+                "macro_f1_clases_presentes": 0.982874854613985,
+                "confianza_media": 0.994708776473999,
+                "muestras": 395,
+                "tiempo_inferencia_segundos": 0.09586159999889787,
+                "ms_por_muestra": 0.24268759493391867
+            }
+        }
+    },
+    "nota": "Las etiquetas de las perturbaciones heredan el caracter original. Las modificaciones severas requieren inspeccion visual humana. Esta prueba mide robustez ante transformaciones controladas y no sustituye una validacion con matrices reales del hardware.",
+    "tiempo_total_segundos": 62.37341309999465
+}

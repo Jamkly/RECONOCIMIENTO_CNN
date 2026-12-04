@@ -1,0 +1,33 @@
+{
+  "compacta": {
+    "nombre_modelo": "CNN_compacta_8x8",
+    "forma_entrada": [
+      8,
+      8,
+      1
+    ],
+    "clases_salida": 36,
+    "parametros_totales": 51540,
+    "capas": 11,
+    "optimizador": "Adam",
+    "learning_rate": 0.001,
+    "loss": "sparse_categorical_crossentropy"
+  },
+  "profunda": {
+    "nombre_modelo": "CNN_profunda_8x8",
+    "forma_entrada": [
+      8,
+      8,
+      1
+    ],
+    "clases_salida": 36,
+    "parametros_totales": 88204,
+    "capas": 11,
+    "optimizador": "Adam",
+    "learning_rate": 0.001,
+    "loss": "sparse_categorical_crossentropy"
+  },
+  "nota": "La comparación es estructural. La arquitectura definitiva no se elige por cantidad de parámetros; se decidirá después de entrenar ambas con los mismos datos y evaluar el conjunto de prueba.",
+  "menor_numero_parametros": "compacta",
+  "mayor_numero_parametros": "profunda"
+}
