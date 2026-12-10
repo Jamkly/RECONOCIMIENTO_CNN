@@ -38,6 +38,8 @@ class InferenceWorker(QThread):
 class MatrixEditor(QWidget):
     """Editor 8x8: clic/arrastre izquierdo pinta 1; derecho borra a 0."""
 
+    changed = Signal()
+
     def __init__(self, editable=True):
         super().__init__()
         self.editable = editable
@@ -55,8 +57,10 @@ class MatrixEditor(QWidget):
                 button = QPushButton("0")
                 button.setCheckable(True)
                 button.setFixedSize(39, 39)
+                button.setStyleSheet("QPushButton {background:#1C3048;color:#A5B8D0;border:1px solid #36516D;border-radius:7px;font-weight:700;} QPushButton:checked {background:#38BDF8;color:#091323;border:1px solid #7DD3FC;}")
                 button.setObjectName("pixelButton")
                 button.setChecked(False)
+                button.toggled.connect(lambda _: self.changed.emit())
                 button.setEnabled(editable)
                 button.setMouseTracking(True)
                 button.setToolTip(
@@ -151,6 +155,15 @@ class PendingResultCard(QFrame):
 class ReconocimientoPage(QWidget):
     def __init__(self):
         super().__init__()
+        self.setStyleSheet("""
+            QWidget#recognitionV4 {background:#091323;}
+            QFrame#panelCard, QFrame#comparisonCard, QFrame#pendingCard {background:#13243B;border:1px solid #36516D;border-radius:12px;}
+            QLabel#pageTitle, QLabel#sectionTitle, QLabel#comparisonTitle, QLabel#resultModelTitle {color:#F8FAFC;}
+            QLabel#pageSubtitle, QLabel#hintLabel, QLabel#bodyText {color:#B6C9DF;}
+            QPushButton#primaryButton {background:#1769AA;color:white;border-radius:8px;padding:12px;font-weight:700;}
+            QPushButton#secondaryButton {background:#263C57;color:#E5EEF9;border-radius:8px;padding:8px;}
+            QPushButton#primaryButton:disabled {background:#334155;color:#94A3B8;}
+        """)
         self.data = ProjectData()
         self.worker = None
         self.patterns = self.data.classes
@@ -164,13 +177,13 @@ class ReconocimientoPage(QWidget):
         outer.addWidget(scroll)
 
         content_widget = QWidget()
-        content_widget.setObjectName("pageContent")
+        content_widget.setObjectName("recognitionV4")
         root = QVBoxLayout(content_widget)
         root.setContentsMargins(28, 24, 28, 30)
         root.setSpacing(16)
         root.addLayout(page_heading(
-            "Reconocimiento de caracteres",
-            "Introduce una matriz binaria 8×8 y compara las dos CNN V3 de reconocimiento con la CNN emuladora."
+            "Laboratorio de inteligencia artificial",
+            "Dibuja una letra o un número. Descubre cómo interpretan tu dibujo tres redes neuronales."
         ))
 
         content = QHBoxLayout()
@@ -183,7 +196,9 @@ class ReconocimientoPage(QWidget):
         editor_layout.addWidget(section_title("Matriz de entrada"))
 
         selector_row = QHBoxLayout()
-        selector_row.addWidget(QLabel("Patrón original:"))
+        selector_label = QLabel("Patrón original:")
+        selector_label.setStyleSheet("color:#B6C9DF;")
+        selector_row.addWidget(selector_label)
         self.sample_selector = QComboBox()
         for item in self.patterns:
             self.sample_selector.addItem(
@@ -203,6 +218,11 @@ class ReconocimientoPage(QWidget):
         help_label.setObjectName("hintLabel")
         help_label.setWordWrap(True)
         editor_layout.addWidget(help_label)
+        self.bits_label = QLabel()
+        self.bits_label.setWordWrap(True)
+        self.bits_label.setStyleSheet("color:#7DD3FC;font-weight:700;padding:8px;")
+        editor_layout.addWidget(self.bits_label)
+        self.editor.changed.connect(self.actualizar_bits)
 
         controls = QHBoxLayout()
         self.clear_button = QPushButton("Limpiar")
@@ -214,6 +234,11 @@ class ReconocimientoPage(QWidget):
         controls.addWidget(self.clear_button)
         controls.addWidget(self.invert_button)
         editor_layout.addLayout(controls)
+        ruido = QPushButton("Desafío: alterar 5 bits")
+        ruido.setObjectName("secondaryButton")
+        ruido.clicked.connect(self.alterar)
+        editor_layout.addWidget(ruido)
+        self.ruido_button = ruido
 
         self.run_button = QPushButton("Ejecutar las tres CNN")
         self.run_button.setObjectName("primaryButton")
@@ -277,6 +302,25 @@ class ReconocimientoPage(QWidget):
             self.sample_selector.setCurrentIndex(default_index)
             self.load_selected_pattern(default_index)
         scroll.setWidget(content_widget)
+        self.actualizar_bits()
+
+    def actualizar_bits(self):
+        matriz = self.editor.matrix().astype(int)
+        datos = [sum(int(b) << (7-i) for i,b in enumerate(row)) for row in matriz]
+        self.bits_label.setText(f"{int(matriz.sum())} / 64 bits activos · 8 bytes\nHEX: " + " ".join(f"{b:02X}" for b in datos))
+        if hasattr(self, "compact_card"):
+            for card in (self.compact_card,self.deep_card,self.emulator_card):
+                card.clear()
+            self.comparison_title.setText("Entrada modificada · ejecuta las CNN")
+            self.comparison_title.setStyleSheet("color:#7DD3FC;font-weight:800;")
+            self.comparison_detail.setText("Los resultados anteriores ya no corresponden a esta matriz.")
+
+    def alterar(self):
+        matriz = self.editor.matrix().copy().reshape(-1)
+        indices = np.random.default_rng().choice(64,5,replace=False)
+        matriz[indices] = 1 - matriz[indices]
+        self.editor.set_matrix(matriz.reshape(8,8))
+        self.status_label.setText("Se alteraron cinco bits distintos de la entrada.")
 
     def load_selected_pattern(self, index):
         if index < 0 or index >= len(self.patterns):
@@ -299,6 +343,10 @@ class ReconocimientoPage(QWidget):
             return
 
         self.run_button.setEnabled(False)
+        for widget in (self.editor,self.sample_selector,self.clear_button,self.invert_button,self.ruido_button):
+            widget.setEnabled(False)
+        for card in (self.compact_card,self.deep_card,self.emulator_card):
+            card.clear("PROCESANDO")
         self.status_label.setText(
             "Preparando inferencia. La primera ejecución puede tardar más por la carga de TensorFlow."
         )
@@ -306,8 +354,12 @@ class ReconocimientoPage(QWidget):
         self.worker.status.connect(self.status_label.setText)
         self.worker.completed.connect(self.show_results)
         self.worker.failed.connect(self.show_error)
-        self.worker.finished.connect(lambda: self.run_button.setEnabled(True))
+        self.worker.finished.connect(self.finalizar)
         self.worker.start()
+
+    def finalizar(self):
+        for widget in (self.editor,self.sample_selector,self.clear_button,self.invert_button,self.ruido_button,self.run_button):
+            widget.setEnabled(True)
 
     def show_results(self, results):
         self.compact_card.set_result(results["COMPACTA"])
@@ -328,7 +380,7 @@ class ReconocimientoPage(QWidget):
 
         if results["coinciden_todas"]:
             self.comparison_title.setText("Coincidencia unánime de las tres CNN")
-            self.comparison_title.setStyleSheet("color:#15803D; font-weight:800;")
+            self.comparison_title.setStyleSheet("color:#34D399; font-weight:800;")
             self.comparison_detail.setText(
                 f"Las tres redes predicen «{compact['character']}» y la dirección "
                 f"EPROM {compact['address']} (0x{compact['address']:03X})."
@@ -337,7 +389,7 @@ class ReconocimientoPage(QWidget):
             consensus = max(grouped.values(), key=len)
             consensus_names = " y ".join(consensus)
             self.comparison_title.setText("Comparación de las tres predicciones")
-            self.comparison_title.setStyleSheet("color:#B45309; font-weight:800;")
+            self.comparison_title.setStyleSheet("color:#FBBF24; font-weight:800;")
             detail = (
                 f"Compacta: «{compact['character']}» · dirección 0x{compact['address']:03X}.\n"
                 f"Profunda: «{deep['character']}» · dirección 0x{deep['address']:03X}.\n"
@@ -354,6 +406,8 @@ class ReconocimientoPage(QWidget):
         )
 
     def show_error(self, message):
+        for card in (self.compact_card,self.deep_card,self.emulator_card):
+            card.clear("ERROR")
         self.status_label.setText("No se pudo completar la inferencia.")
         QMessageBox.critical(
             self, "Error al ejecutar las CNN",
