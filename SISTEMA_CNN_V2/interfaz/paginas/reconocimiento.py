@@ -14,6 +14,9 @@ from ..servicios.modelos import ModelRuntime
 from .componentes import make_card, page_heading, section_title, configure_table
 
 
+from .resultados_feria import ExhibitionCard
+
+
 class InferenceWorker(QThread):
     completed = Signal(dict)
     failed = Signal(str)
@@ -119,70 +122,8 @@ class MatrixEditor(QWidget):
         self.set_matrix(np.zeros((8, 8), dtype=np.uint8))
 
 
-class ModelResultCard(QFrame):
-    def __init__(self, title, accent):
-        super().__init__()
-        self.setObjectName("resultCard")
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 14, 16, 14)
-        layout.setSpacing(8)
-
-        top = QHBoxLayout()
-        self.title = QLabel(title)
-        self.title.setObjectName("resultModelTitle")
-        self.state = QLabel("SIN EJECUTAR")
-        self.state.setObjectName("smallPill")
-        top.addWidget(self.title)
-        top.addStretch()
-        top.addWidget(self.state)
-        layout.addLayout(top)
-
-        self.character = QLabel("—")
-        self.character.setObjectName("resultCharacter")
-        self.character.setMaximumHeight(58)
-        self.address = QLabel("Dirección EPROM: —")
-        self.address.setObjectName("resultAddress")
-        self.confidence = QProgressBar()
-        self.confidence.setRange(0, 10000)
-        self.confidence.setValue(0)
-        self.confidence.setFormat("Probabilidad Softmax: —")
-        self.confidence.setFixedHeight(19)
-        self.confidence.setStyleSheet(
-            "QProgressBar { background:#E9EEF5; border:0; border-radius:9px; "
-            "color:#253449; text-align:center; font-size:10px; }"
-            f"QProgressBar::chunk {{ background:{accent}; border-radius:9px; }}"
-        )
-        layout.addWidget(self.character)
-        layout.addWidget(self.address)
-        layout.addWidget(self.confidence)
-
-        self.table = QTableWidget(3, 3)
-        self.table.setHorizontalHeaderLabels(["TOP", "CARÁCTER", "CONFIANZA"])
-        self.table.verticalHeader().setVisible(False)
-        self.table.setMinimumHeight(116)
-        self.table.setMaximumHeight(132)
-        configure_table(self.table)
-        layout.addWidget(self.table)
-
-    def set_result(self, rows):
-        if not rows:
-            return
-        best = rows[0]
-        self.character.setText(best["character"])
-        self.address.setText(
-            f"Dirección EPROM: {best['address']}  ·  0x{best['address']:03X}"
-        )
-        percent = best["probability"] * 100
-        self.confidence.setValue(int(percent * 100))
-        self.confidence.setFormat(f"Probabilidad Softmax principal: {percent:.4f}%")
-        self.state.setText("PREDICCIÓN LISTA")
-        self.table.clearContents()
-        for index, item in enumerate(rows):
-            values = [str(index + 1), item["character"], f"{item['probability'] * 100:.4f}%"]
-            for col, value in enumerate(values):
-                cell = QTableWidgetItem(value)
-                cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                self.table.setItem(index, col, cell)
+class ModelResultCard(ExhibitionCard):
+    pass
 
 
 class PendingResultCard(QFrame):
@@ -285,7 +226,7 @@ class ReconocimientoPage(QWidget):
         self.status_label.setObjectName("hintLabel")
         self.status_label.setWordWrap(True)
         editor_layout.addWidget(self.status_label)
-        content.addWidget(editor_card, 1)
+        content.addWidget(editor_card, 1, Qt.AlignmentFlag.AlignTop)
 
         results_panel = QWidget()
         results_layout = QVBoxLayout(results_panel)
@@ -295,19 +236,20 @@ class ReconocimientoPage(QWidget):
 
         self.compact_card = ModelResultCard("CNN COMPACTA · V3", "#3B82F6")
         self.deep_card = ModelResultCard("CNN PROFUNDA · V3", "#0D9488")
-        results_layout.addWidget(self.compact_card)
-        results_layout.addWidget(self.deep_card)
+        cards = QGridLayout()
+        cards.addWidget(self.compact_card, 0, 0)
+        cards.addWidget(self.deep_card, 0, 1)
 
         self.emulator_card = ModelResultCard("CNN EMULADORA · B3.4", "#8B5CF6")
-        results_layout.addWidget(self.emulator_card)
+        cards.addWidget(self.emulator_card, 1, 0)
 
         self.hardware_card = PendingResultCard(
             "COMPARADOR FÍSICO · ARDUINO",
-            "INTEGRACIÓN PENDIENTE",
-            "Aquí se mostrará la dirección real devuelta por el hardware cuando el "
-            "equipo termine y valide el flujo cámara → matriz 8×8 → Arduino → comparador."
+            "MODO MANUAL",
+            "La comunicación física está disponible en Cámara y hardware."
         )
-        results_layout.addWidget(self.hardware_card)
+        cards.addWidget(self.hardware_card, 1, 1)
+        results_layout.addLayout(cards)
 
         self.comparison = make_card(object_name="comparisonCard")
         comparison_layout = QVBoxLayout(self.comparison)
@@ -323,7 +265,7 @@ class ReconocimientoPage(QWidget):
         comparison_layout.addWidget(self.comparison_detail)
         results_layout.addWidget(self.comparison)
         results_layout.addStretch()
-        content.addWidget(results_panel, 1)
+        content.addWidget(results_panel, 2)
         root.addLayout(content)
         root.addStretch()
 
