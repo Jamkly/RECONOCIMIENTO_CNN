@@ -32,6 +32,18 @@ class Trabajo(QThread):
 class CamaraHardwarePage(QWidget):
     def __init__(self):
         super().__init__()
+        self.setObjectName("cameraPage")
+        self.setStyleSheet("""
+            QWidget#cameraPage QLabel { color: #33445B; }
+            QWidget#cameraPage QLabel#pageTitle { color: #142238; }
+            QWidget#cameraPage QLabel#pageSubtitle { color: #718096; }
+            QWidget#cameraPage QLabel#sectionTitle { color: #1C2D43; }
+            QWidget#cameraPage QFrame#panelCard { background: white; border: 1px solid #DCE5EF; border-radius: 12px; }
+            QWidget#cameraPage QPushButton { background: #1769AA; color: white; border: 1px solid #1769AA; border-radius: 8px; padding: 9px 12px; font-weight: 700; }
+            QWidget#cameraPage QPushButton:hover { background: #12598F; }
+            QWidget#cameraPage QPushButton:disabled { background: #E3E9F0; color: #64748B; border-color: #D3DDE8; }
+            QWidget#cameraPage QPlainTextEdit, QWidget#cameraPage QLineEdit { background: white; color: #26384F; border: 1px solid #DCE5EF; }
+        """)
         self.hardware = HardwareRuntime()
         self.matriz = None
         self.trabajo = None
@@ -46,7 +58,7 @@ class CamaraHardwarePage(QWidget):
         content.setObjectName("pageContent")
         root = QVBoxLayout(content)
         root.setContentsMargins(28, 24, 28, 30)
-        root.setSpacing(16)
+        root.setSpacing(10)
         root.addLayout(page_heading("Cámara y hardware",
             "Procesamiento de fotografías y comparación de las tres CNN con el circuito físico."))
         self.archivo = QLabel("Sin imagen seleccionada")
@@ -58,12 +70,12 @@ class CamaraHardwarePage(QWidget):
         vistas = QHBoxLayout()
         self.imagenes = []
         for nombre in ("Imagen original", "Imagen binarizada", "Matriz 8×8"):
-            card = make_card()
+            card = make_card(object_name="panelCard")
             layout = QVBoxLayout(card)
             layout.addWidget(section_title(nombre))
             label = QLabel("Sin imagen")
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            label.setMinimumSize(160, 190)
+            label.setMinimumSize(140, 160)
             layout.addWidget(label)
             self.imagenes.append(label)
             vistas.addWidget(card, 1)
@@ -98,12 +110,12 @@ class CamaraHardwarePage(QWidget):
         grid = QGridLayout()
         self.resultados = {}
         for i, nombre in enumerate(("COMPACTA", "PROFUNDA", "EMULADORA", "FÍSICO")):
-            card = make_card()
+            card = make_card(object_name="panelCard")
             layout = QVBoxLayout(card)
             layout.addWidget(section_title(nombre))
             label = QLabel("Sin resultado")
             label.setWordWrap(True)
-            label.setMinimumHeight(90)
+            label.setMinimumHeight(65)
             layout.addWidget(label)
             self.resultados[nombre] = label
             grid.addWidget(card, i // 2, i % 2)
@@ -116,7 +128,7 @@ class CamaraHardwarePage(QWidget):
         root.addWidget(section_title("Registro de operaciones"))
         self.registro = QPlainTextEdit()
         self.registro.setReadOnly(True)
-        self.registro.setMaximumHeight(140)
+        self.registro.setMaximumHeight(100)
         root.addWidget(self.registro)
         root.addStretch()
         scroll.setWidget(content)
@@ -179,6 +191,11 @@ class CamaraHardwarePage(QWidget):
 
     def fallo(self, mensaje):
         self.registro.appendPlainText(mensaje)
+        if self.accion == "imagen":
+            for label in self.imagenes:
+                label.setText("Error de procesamiento")
+        elif self.accion == "hardware":
+            self.resultados["FÍSICO"].setText("Error de comunicación")
 
     def seleccionar(self):
         ruta, _ = QFileDialog.getOpenFileName(self, "Seleccionar fotografía", "",
@@ -222,7 +239,7 @@ class CamaraHardwarePage(QWidget):
         h, w = array.shape[:2]
         formato = QImage.Format.Format_RGB888 if array.ndim == 3 else QImage.Format.Format_Grayscale8
         image = QImage(array.data, w, h, array.strides[0], formato).copy()
-        label.setPixmap(QPixmap.fromImage(image).scaled(240, 200,
+        label.setPixmap(QPixmap.fromImage(image).scaled(220, 160,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.FastTransformation if matriz else Qt.TransformationMode.SmoothTransformation))
 
