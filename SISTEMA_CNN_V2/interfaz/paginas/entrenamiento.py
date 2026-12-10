@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..servicios.datos import ProjectData, PATHS
+from .aprendizaje_visual import DemoCNN, RegistrosVisuales
 from .componentes import (
     make_card, metric_card, page_heading, section_title,
     image_label, fill_table
@@ -483,6 +484,11 @@ class EntrenamientoPage(QWidget):
         root.addWidget(label("03 / APRENDIZAJE AUTOMÁTICO",13,"#38BDF8",True))
         root.addWidget(label("¿Cómo aprende una inteligencia artificial?",30,"#F8FAFC",True))
         root.addWidget(label("Las redes aprenden de ejemplos antes de reconocer una entrada nueva.",16))
+        demo, demo_layout = panel()
+        demo_layout.addWidget(label("Dentro de una CNN · experimenta con los filtros",20,"#F8FAFC",True))
+        demo_layout.addWidget(DemoCNN())
+        demo_layout.addWidget(label("Convolución: busca rasgos. ReLU: conserva respuestas positivas. MaxPooling: reduce dimensiones. Flatten y Dense: combinan rasgos. Softmax: distribuye probabilidades entre 36 clases.",14))
+        root.addWidget(demo)
         steps = QHBoxLayout()
         for number, title, desc in (
             ("01","Ejemplos","Matrices binarias y etiquetas."),
@@ -519,17 +525,10 @@ class EntrenamientoPage(QWidget):
         root.addLayout(cards)
         root.addWidget(label("Las métricas de reconocimiento y emulación corresponden a objetivos y conjuntos distintos; no son una comparación directa. No son mediciones del circuito físico.",13))
         frame, lay = panel()
-        lay.addWidget(label("Explora las curvas reales de aprendizaje",19,"#F8FAFC",True))
-        selector = QComboBox()
-        selector.addItems(["CNN compacta","CNN profunda","CNN emuladora"])
-        lay.addWidget(selector)
-        curves = QStackedWidget()
-        for key in ("curve_compact","curve_deep","emulator_curve"):
-            curves.addWidget(image_label(PATHS[key],max_height=320,min_height=220))
-        selector.currentIndexChanged.connect(curves.setCurrentIndex)
-        lay.addWidget(curves)
-        lay.addWidget(label("Accuracy: proporción de aciertos. Loss: error según la función de pérdida.",13))
-        root.addWidget(frame,1)
+        lay.addWidget(label("Explora el aprendizaje y la evaluación reales",20,"#F8FAFC",True))
+        lay.addWidget(label("Selecciona una CNN y desplaza la época para recorrer su historial. La matriz inferior muestra la evaluación final, no la época seleccionada.",14))
+        lay.addWidget(RegistrosVisuales())
+        root.addWidget(frame)
         detail = QPushButton("Consultar arquitectura, matrices de confusión y métricas completas")
         root.addWidget(detail)
         technical = QWidget()
