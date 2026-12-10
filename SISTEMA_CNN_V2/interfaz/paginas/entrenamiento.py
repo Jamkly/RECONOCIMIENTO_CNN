@@ -3,7 +3,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout,
-    QScrollArea, QComboBox, QTableWidget, QFrame, QTabWidget
+    QScrollArea, QComboBox, QTableWidget, QFrame, QTabWidget, QPushButton, QProgressBar, QStackedWidget
 )
 
 from ..servicios.datos import ProjectData, PATHS
@@ -354,7 +354,7 @@ class EmulatorTrainingTab(QWidget):
         root.addStretch()
 
 
-class EntrenamientoPage(QWidget):
+class EntrenamientoTecnico(QWidget):
     def __init__(self):
         super().__init__()
         self.data = ProjectData()
@@ -441,3 +441,102 @@ class EntrenamientoPage(QWidget):
         root.addWidget(test_note)
         root.addStretch()
         scroll.setWidget(content)
+
+
+class EntrenamientoPage(QWidget):
+    """Resumen de exposición; los registros originales siguen disponibles."""
+    def __init__(self):
+        super().__init__()
+        self.data = ProjectData()
+        self.setStyleSheet("""
+            QWidget#learningHome {background:#091323;}
+            QWidget#learningHome QLabel {color:#B6C9DF;background:transparent;}
+            QFrame#learningPanel {background:#13243B;border:1px solid #36516D;border-radius:12px;}
+            QWidget#learningHome QPushButton {background:#1769AA;color:white;border:0;border-radius:8px;padding:10px;font-weight:700;}
+            QWidget#learningHome QPushButton:hover {background:#2488CC;}
+        """)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0,0,0,0)
+        stack = QStackedWidget()
+        outer.addWidget(stack)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        stack.addWidget(scroll)
+        home = QWidget()
+        home.setObjectName("learningHome")
+        scroll.setWidget(home)
+        root = QVBoxLayout(home)
+        root.setContentsMargins(28,20,28,24)
+        root.setSpacing(12)
+        def label(s, size=14, color="#B6C9DF", bold=False):
+            w = QLabel(s)
+            w.setWordWrap(True)
+            w.setStyleSheet(f"color:{color};font-size:{size}px;font-weight:{700 if bold else 400};")
+            return w
+        def panel():
+            frame = QFrame()
+            frame.setObjectName("learningPanel")
+            lay = QVBoxLayout(frame)
+            lay.setContentsMargins(14,12,14,12)
+            return frame, lay
+        root.addWidget(label("03 / APRENDIZAJE AUTOMÁTICO",13,"#38BDF8",True))
+        root.addWidget(label("¿Cómo aprende una inteligencia artificial?",30,"#F8FAFC",True))
+        root.addWidget(label("Las redes aprenden de ejemplos antes de reconocer una entrada nueva.",16))
+        steps = QHBoxLayout()
+        for number, title, desc in (
+            ("01","Ejemplos","Matrices binarias y etiquetas."),
+            ("02","Convolución","Detecta rasgos y formas."),
+            ("03","Aprendizaje","Ajusta pesos para reducir el error."),
+            ("04","Evaluación","Comprueba resultados con datos reservados.")):
+            frame, lay = panel()
+            lay.addWidget(label(number,25,"#38BDF8",True))
+            lay.addWidget(label(title,17,"#F8FAFC",True))
+            lay.addWidget(label(desc))
+            steps.addWidget(frame,1)
+        root.addLayout(steps)
+        root.addWidget(label("Resultados reales · conjuntos de prueba",20,"#F8FAFC",True))
+        cards = QHBoxLayout()
+        for key, name, color in (("COMPACTA","CNN compacta","#60A5FA"),("PROFUNDA","CNN profunda","#2DD4BF"),("EMULADORA","CNN emuladora","#A78BFA")):
+            frame, lay = panel()
+            if key == "EMULADORA":
+                value = self.data.emulator_evaluation.get("metricas",{}).get("accuracy")
+                desc = "Coincidencia con el comparador matemático · 15.000 matrices sintéticas"
+            else:
+                value = self.data.evaluation.get("resultados_modelos",{}).get(key,{}).get("accuracy")
+                desc = "Reconocimiento de caracteres · conjunto de prueba V3"
+            lay.addWidget(label(name,18,color,True))
+            lay.addWidget(label("—" if value is None else f"{float(value):.2%}",34,color,True))
+            bar = QProgressBar()
+            bar.setRange(0,10000)
+            bar.setValue(0 if value is None else round(float(value)*10000))
+            bar.setTextVisible(False)
+            bar.setFixedHeight(9)
+            bar.setStyleSheet(f"QProgressBar {{background:#263A54;border:0;border-radius:4px;}} QProgressBar::chunk {{background:{color};border-radius:4px;}}")
+            lay.addWidget(bar)
+            lay.addWidget(label(desc,13))
+            cards.addWidget(frame,1)
+        root.addLayout(cards)
+        root.addWidget(label("Las métricas de reconocimiento y emulación corresponden a objetivos y conjuntos distintos; no son una comparación directa. No son mediciones del circuito físico.",13))
+        frame, lay = panel()
+        lay.addWidget(label("Explora las curvas reales de aprendizaje",19,"#F8FAFC",True))
+        selector = QComboBox()
+        selector.addItems(["CNN compacta","CNN profunda","CNN emuladora"])
+        lay.addWidget(selector)
+        curves = QStackedWidget()
+        for key in ("curve_compact","curve_deep","emulator_curve"):
+            curves.addWidget(image_label(PATHS[key],max_height=320,min_height=220))
+        selector.currentIndexChanged.connect(curves.setCurrentIndex)
+        lay.addWidget(curves)
+        lay.addWidget(label("Accuracy: proporción de aciertos. Loss: error según la función de pérdida.",13))
+        root.addWidget(frame,1)
+        detail = QPushButton("Consultar arquitectura, matrices de confusión y métricas completas")
+        root.addWidget(detail)
+        technical = QWidget()
+        tech_layout = QVBoxLayout(technical)
+        back = QPushButton("← Volver al modo feria")
+        tech_layout.addWidget(back)
+        tech_layout.addWidget(EntrenamientoTecnico(),1)
+        stack.addWidget(technical)
+        detail.clicked.connect(lambda: stack.setCurrentIndex(1))
+        back.clicked.connect(lambda: stack.setCurrentIndex(0))
