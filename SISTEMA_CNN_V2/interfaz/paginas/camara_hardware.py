@@ -14,6 +14,9 @@ from ..servicios.modelos import ModelRuntime
 from ..servicios.hardware import HardwareRuntime, puertos_disponibles
 
 
+from .resultados_feria import ExhibitionCard
+
+
 class Trabajo(QThread):
     resultado = Signal(object)
     error = Signal(str)
@@ -109,19 +112,14 @@ class CamaraHardwarePage(QWidget):
         root.addWidget(section_title("Resultados de reconocimiento"))
         grid = QGridLayout()
         self.resultados = {}
-        for i, nombre in enumerate(("COMPACTA", "PROFUNDA", "EMULADORA", "FÍSICO")):
-            card = make_card(object_name="panelCard")
-            layout = QVBoxLayout(card)
-            layout.addWidget(section_title(nombre))
-            label = QLabel("Sin resultado")
-            label.setWordWrap(True)
-            label.setMinimumHeight(65)
-            layout.addWidget(label)
-            self.resultados[nombre] = label
+        for i, (nombre, color) in enumerate(zip(("COMPACTA", "PROFUNDA", "EMULADORA", "FÍSICO"), ("#2563EB", "#0D9488", "#7C3AED", "#B45309"))):
+            card = ExhibitionCard(nombre, color, physical=nombre == "FÍSICO")
+            self.resultados[nombre] = card
             grid.addWidget(card, i // 2, i % 2)
         root.addLayout(grid)
         self.comparacion = QLabel("Comparación pendiente")
         self.comparacion.setWordWrap(True)
+        self.comparacion.setStyleSheet("background:#E8F2FA; color:#183C60; border-radius:9px; padding:12px; font-weight:800;")
         root.addWidget(self.comparacion)
         self.predicciones = None
         self.respuesta = None
@@ -195,7 +193,7 @@ class CamaraHardwarePage(QWidget):
             for label in self.imagenes:
                 label.setText("Error de procesamiento")
         elif self.accion == "hardware":
-            self.resultados["FÍSICO"].setText("Error de comunicación")
+            self.resultados["FÍSICO"].clear("ERROR DE COMUNICACIÓN")
 
     def seleccionar(self):
         ruta, _ = QFileDialog.getOpenFileName(self, "Seleccionar fotografía", "",
@@ -206,7 +204,7 @@ class CamaraHardwarePage(QWidget):
         self.matriz = None
         self.predicciones = self.respuesta = None
         for label in self.resultados.values():
-            label.setText("Sin resultado")
+            label.clear()
         for label in self.imagenes:
             label.clear()
             label.setText("Procesando...")
@@ -223,14 +221,14 @@ class CamaraHardwarePage(QWidget):
         matriz = self.matriz.copy()
         self.predicciones = None
         for nombre in ("COMPACTA", "PROFUNDA", "EMULADORA"):
-            self.resultados[nombre].setText("Sin resultado")
+            self.resultados[nombre].clear()
         self.comparar()
         self.iniciar("cnn", lambda: ModelRuntime.predict_all(matriz))
 
     def enviar_matriz(self):
         matriz = self.matriz.copy()
         self.respuesta = None
-        self.resultados["FÍSICO"].setText("Esperando respuesta")
+        self.resultados["FÍSICO"].clear("ESPERANDO RESPUESTA")
         self.comparar()
         self.iniciar("hardware", lambda: self.hardware.enviar(matriz))
 
@@ -253,15 +251,10 @@ class CamaraHardwarePage(QWidget):
         elif self.accion == "cnn":
             self.predicciones = resultado
             for nombre in ("COMPACTA", "PROFUNDA", "EMULADORA"):
-                self.resultados[nombre].setText("\n".join(
-                    f"{p['character']} · EPROM {p['address']} · {p['probability']:.2%}"
-                    for p in resultado[nombre]))
+                self.resultados[nombre].set_result(resultado[nombre])
         elif self.accion == "hardware":
             self.respuesta = resultado
-            self.resultados["FÍSICO"].setText(
-                f"Carácter: {resultado.caracter or 'Sin asignación'}\n"
-                f"Código: {resultado.direccion_codificada} ({resultado.bits})\n"
-                f"EPROM: {resultado.direccion_real if resultado.direccion_real is not None else '—'}")
+            self.resultados["FÍSICO"].set_physical(resultado)
         self.comparar()
         self.registro.appendPlainText(f"Finalizado: {self.accion}")
 
