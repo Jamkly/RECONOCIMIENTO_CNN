@@ -6,18 +6,19 @@ class ExhibitionCard(QFrame):
     """Tarjeta compacta compartida por reconocimiento manual y fotografías."""
     def __init__(self, title, accent, physical=False):
         super().__init__()
+        accent = {"#3B82F6":"#60A5FA","#0D9488":"#2DD4BF","#8B5CF6":"#A78BFA"}.get(accent.upper(), accent)
         self.accent = accent
         self.physical = physical
         self.setObjectName("exhibitionCard")
         self.setStyleSheet(f"""
-            QFrame#exhibitionCard {{ background: #FFFFFF; border: 1px solid #DCE5EF;
+            QFrame#exhibitionCard {{ background: #13243B; border: 1px solid #36516D;
                 border-top: 4px solid {accent}; border-radius: 12px; }}
-            QLabel {{ color: #33445B; background: transparent; }}
-            QLabel#exTitle {{ color: #142238; font-size: 13px; font-weight: 800; }}
+            QLabel {{ color: #B6C9DF; background: transparent; }}
+            QLabel#exTitle {{ color: #F8FAFC; font-size: 13px; font-weight: 800; }}
             QLabel#exGlyph {{ color: {accent}; font-size: 48px; font-weight: 900; }}
-            QLabel#exPercent {{ color: #142238; font-size: 24px; font-weight: 800; }}
-            QLabel#exState {{ color: #52677F; font-size: 11px; font-weight: 700; }}
-            QProgressBar {{ background: #E9EEF5; border: 0; border-radius: 5px; }}
+            QLabel#exPercent {{ color: #F8FAFC; font-size: 24px; font-weight: 800; }}
+            QLabel#exState {{ color: #A5B8D0; font-size: 11px; font-weight: 700; }}
+            QProgressBar {{ background: #263A54; border: 0; border-radius: 5px; }}
             QProgressBar::chunk {{ background: {accent}; border-radius: 5px; }}
         """)
         layout = QVBoxLayout(self)
@@ -50,6 +51,7 @@ class ExhibitionCard(QFrame):
             bar = QProgressBar()
             bar.setRange(0, 10000)
             bar.setTextVisible(False)
+            bar.setValue(0)
             bar.setFixedHeight(7)
             layout.addWidget(label)
             layout.addWidget(bar)
