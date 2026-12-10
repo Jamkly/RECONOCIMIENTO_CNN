@@ -5,6 +5,8 @@ import numpy as np
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QSlider
 from PySide6.QtCore import Qt
 from matplotlib.figure import Figure
+from matplotlib.patches import FancyBboxPatch, Circle
+from matplotlib.colors import to_rgb
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.colors import LinearSegmentedColormap
 
@@ -35,7 +37,17 @@ class DemoCNN(QWidget):
         root.addWidget(self.canvas)
         self.selector = QComboBox()
         self.selector.addItems(["Filtro vertical", "Filtro horizontal", "Filtro diagonal"])
-        root.addWidget(self.selector)
+        with (ROOT.parent/"memoria"/"patrones.json").open(encoding="utf-8-sig") as f:
+            self.patterns={p["caracter"]:np.array(p["matriz"]) for p in json.load(f)["patrones"]}
+        self.character=QComboBox()
+        self.character.addItems([x for x in CLASSES if x in self.patterns])
+        self.character.setCurrentText("A")
+        controls=QHBoxLayout()
+        controls.addWidget(self.character)
+        controls.addWidget(self.selector)
+        root.insertLayout(0,controls)
+        self.character.currentTextChanged.connect(lambda _: self.draw(self.selector.currentIndex()))
+        self.canvas.setMinimumHeight(450)
         self.note = QLabel("Ejemplo didáctico: filtros manuales, no pesos ni activaciones extraídos de nuestras CNN.")
         self.note.setWordWrap(True)
         root.addWidget(self.note)
@@ -43,7 +55,7 @@ class DemoCNN(QWidget):
         self.draw(0)
 
     def draw(self, index):
-        a = np.array([[0,0,1,1,1,0,0,0],[0,1,0,0,0,1,0,0],[0,1,0,0,0,1,0,0],[0,1,1,1,1,1,0,0],[0,1,0,0,0,1,0,0],[0,1,0,0,0,1,0,0],[0,1,0,0,0,1,0,0],[0,0,0,0,0,0,0,0]])
+        a = self.patterns[self.character.currentText()]
         k = np.array([[-1,0,1],[-1,0,1],[-1,0,1]])
         if index == 1: k = k.T
         if index == 2: k = np.array([[2,1,0],[1,0,-1],[0,-1,-2]])
@@ -52,15 +64,34 @@ class DemoCNN(QWidget):
         relu = np.maximum(feature,0)
         pool = relu.reshape(4,2,4,2).max(axis=(1,3))
         self.fig.clear()
-        for i,(data,title) in enumerate([(a,"1. Entrada 8×8"),(k,"2. Filtro 3×3"),(feature,"3. Convolución"),(relu,"4. ReLU"),(pool,"5. MaxPooling")]):
-            ax = self.fig.add_subplot(1,5,i+1)
-            axis_style(ax)
-            ax.imshow(data,cmap="coolwarm" if i in (1,2) else "Blues",interpolation="nearest")
-            ax.set_title(title,fontsize=10)
-            ax.set_xticks([]); ax.set_yticks([])
-            if i==1:
-                for r in range(3):
-                    for c in range(3): ax.text(c,r,str(k[r,c]),ha="center",va="center",color="#111827",fontsize=10)
+        ax=self.fig.add_subplot(111)
+        ax.set_xlim(0, 60); ax.set_ylim(0, 23); ax.set_aspect("equal"); ax.axis("off")
+        stages=[(a,"Entrada"),(k,"Filtro"),(feature,"Convolución"),(relu,"ReLU"),(pool,"MaxPooling")]
+        for i,(data,title) in enumerate(stages):
+            x=1+i*12
+            ax.text(x+5,22,title,ha="center",color="#F8FAFC",weight="bold",fontsize=11)
+            n=len(data); step=10/n
+            for r in range(n):
+                for col in range(n):
+                    v=data[r,col]
+                    base=np.array(to_rgb("#1C3048"))
+                    target=np.array(to_rgb("#FB923C" if v<0 else "#38BDF8"))
+                    strength=min(1,abs(v)/(1 if i==0 else 4))
+                    color=base*(1-strength)+target*strength
+                    ax.add_patch(FancyBboxPatch((x+col*step,11+(n-1-r)*step),step*.91,step*.91,boxstyle="round,pad=0,rounding_size=0.15",facecolor=color,edgecolor="none"))
+                    if i in (1,4): ax.text(x+(col+.45)*step,11+(n-r-.55)*step,str(v),ha="center",va="center",color="#F8FAFC",fontsize=10)
+            ax.text(x+5,10.3,f"{n} × {n}",ha="center",color="#B6C9DF",fontsize=9)
+            if i<4: ax.text(x+11,16,"→",ha="center",color="#7DD3FC",fontsize=16)
+        ax.text(30,9.2,"Azul: respuesta positiva   ·   Naranja: respuesta negativa",ha="center",color="#B6C9DF",fontsize=10)
+        groups=[(10,np.linspace(1.7,7.5,8),"Flatten","#38BDF8"),(30,np.linspace(2,7.2,5),"Dense","#60A5FA"),(50,np.linspace(2,7.2,4),"Softmax · 36 clases","#A78BFA")]
+        for (x,ys,_,color),(xx,yys,_,_) in zip(groups,groups[1:]):
+            for y in ys:
+                for yy in yys: ax.plot([x,xx],[y,yy],color=color,alpha=.22,lw=.8)
+        for j,(x,ys,title,color) in enumerate(groups):
+            for i,y in enumerate(ys):
+                ax.add_patch(Circle((x,y),.35 if j==0 else .6,color=color))
+                if j==2: ax.text(x,y,["0","A","…","Z"][i],ha="center",va="center",color="#091323",weight="bold")
+            ax.text(x,.5,title,ha="center",color="#B6C9DF",fontsize=10)
         self.canvas.draw_idle()
 
 class RegistrosVisuales(QWidget):
@@ -140,7 +171,19 @@ class RegistrosVisuales(QWidget):
     def draw_matrix(self):
         m=self.matrix
         self.conf.clear()
-        ax=self.conf.add_subplot(111)
+        ax=self.conf.add_subplot(122)
+        stats=self.conf.add_subplot(121)
+        stats.axis("off")
+        total=int(m.sum()); correct=int(np.trace(m))
+        stats.text(.05,.92,"Evaluación final",transform=stats.transAxes,color="#F8FAFC",fontsize=17,weight="bold")
+        stats.text(.05,.76,f"{correct/total:.2%}" if total else "—",transform=stats.transAxes,color=COLORS[self.index],fontsize=30,weight="bold")
+        stats.text(.05,.65,f"{total:,} muestras  ·  {correct:,} aciertos  ·  {total-correct:,} errores",transform=stats.transAxes,color="#B6C9DF",fontsize=11)
+        stats.text(.05,.52,"Confusiones más frecuentes",transform=stats.transAxes,color="#F8FAFC",fontsize=13,weight="bold")
+        errors=sorted([(int(m[r,c]),r,c) for r in range(36) for c in range(36) if r!=c and m[r,c]],reverse=True)[:5]
+        for i,(count,r,c) in enumerate(errors):
+            stats.text(.05,.43-i*.075,f"{CLASSES[r]} → {CLASSES[c]}     {count} muestras",transform=stats.transAxes,color="#FBBF24",fontsize=12)
+        if not errors: stats.text(.05,.43,"Sin confusiones",transform=stats.transAxes,color="#2DD4BF")
+        self.matrix_axis=ax
         axis_style(ax)
         norm=np.divide(m,m.sum(axis=1,keepdims=True),out=np.zeros_like(m,dtype=float),where=m.sum(axis=1,keepdims=True)!=0)
         cmap=LinearSegmentedColormap.from_list("feria",["#091323",COLORS[self.index]])
@@ -158,7 +201,7 @@ class RegistrosVisuales(QWidget):
         self.heat.draw_idle()
 
     def hover(self,event):
-        if self.matrix is None or event.inaxes is None or event.inaxes != self.conf.axes[0] or event.xdata is None or event.ydata is None: return
+        if self.matrix is None or event.inaxes is None or event.inaxes != getattr(self,"matrix_axis",None) or event.xdata is None or event.ydata is None: return
         r,c=round(event.ydata),round(event.xdata)
         if 0<=r<36 and 0<=c<36:
             self.summary.setText(f"Objetivo {CLASSES[r]} → predicción {CLASSES[c]}: {self.matrix[r,c]} muestras.  |  "+self.base)
