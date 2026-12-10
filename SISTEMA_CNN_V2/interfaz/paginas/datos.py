@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QRectF
+from PySide6.QtGui import QPainter, QColor, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout,
     QComboBox, QTableWidget, QFrame, QTabWidget, QSpinBox,
-    QScrollArea
+    QScrollArea, QPushButton, QStackedWidget
 )
 
 from ..servicios.datos import ProjectData
@@ -436,6 +437,78 @@ class EmulatorDatasetExplorer(QWidget):
         self.hex_bytes.setText("   ".join(hex_lines))
 
 
+class GaleriaEPROM(QWidget):
+    def __init__(self, data):
+        super().__init__()
+        self.setStyleSheet("QWidget { color: #E5EEF9; } QLabel { background: transparent; } QPushButton { background: #1C3048; color: #E5EEF9; border: 1px solid #36516D; border-radius: 8px; padding: 6px; } QPushButton:checked { background: #1769AA; border: 2px solid #38BDF8; }")
+        root=QVBoxLayout(self)
+        title=QLabel("36 símbolos · una memoria digital")
+        title.setStyleSheet("font-size: 25px; font-weight: bold;")
+        root.addWidget(title)
+        intro=QLabel("Selecciona un símbolo para descubrir cómo sus 64 bits se convierten en ocho bytes consecutivos.")
+        intro.setWordWrap(True)
+        root.addWidget(intro)
+        row=QHBoxLayout()
+        root.addLayout(row)
+        gallery=QGridLayout()
+        gallery.setSpacing(6)
+        row.addLayout(gallery, 3)
+        self.buttons=[]
+        self.items=list(data.classes)
+        for i,item in enumerate(self.items):
+            b=QPushButton(str(item["caracter"]))
+            b.setCheckable(True)
+            b.setMinimumHeight(70)
+            pix=QPixmap(48,48); pix.fill(QColor("#13243B"))
+            painter=QPainter(pix)
+            painter.setPen(Qt.PenStyle.NoPen)
+            for r,rr in enumerate(item["matriz"]):
+                for col,v in enumerate(rr):
+                    painter.setBrush(QColor("#38BDF8" if v else "#263A54"))
+                    painter.drawRoundedRect(QRectF(col*6,r*6,5,5),1,1)
+            painter.end()
+            b.setIcon(QIcon(pix))
+            b.setIconSize(pix.size())
+            b.clicked.connect(lambda checked=False, j=i:self.select(j))
+            gallery.addWidget(b,i//6,i%6)
+            self.buttons.append(b)
+        panel=QFrame()
+        panel.setStyleSheet("QFrame { background: #13243B; border: 1px solid #36516D; border-radius: 12px; } QLabel { border: none; }")
+        detail=QVBoxLayout(panel)
+        row.addWidget(panel,2)
+        self.heading=QLabel()
+        self.heading.setStyleSheet("font-size: 28px; color: #38BDF8; font-weight: bold;")
+        detail.addWidget(self.heading)
+        self.info=QLabel(); self.info.setWordWrap(True)
+        detail.addWidget(self.info)
+        self.lines=[]
+        for r in range(8):
+            line=QLabel()
+            line.setStyleSheet("font-family: Consolas; font-size: 15px; padding: 6px; color: #7DD3FC;")
+            detail.addWidget(line)
+            self.lines.append(line)
+        self.footer=QLabel(); self.footer.setWordWrap(True)
+        detail.addWidget(self.footer)
+        detail.addStretch()
+        note=QLabel("Representación de los patrones originales registrados en el proyecto. No es una lectura en vivo del chip. Cada fila ocupa un byte; el bit izquierdo es el más significativo (MSB).")
+        note.setWordWrap(True)
+        root.addWidget(note)
+        if self.items: self.select(next((i for i,p in enumerate(self.items) if p["caracter"]=="A"),0))
+
+    def select(self,i):
+        p=self.items[i]
+        for j,b in enumerate(self.buttons): b.setChecked(i==j)
+        addr=int(p["direccion_real"])
+        self.heading.setText(f'{p["caracter"]}  ·  0x{addr:03X}')
+        self.info.setText(f'Clase {p["etiqueta"]} · Dirección base {addr} decimal · Código de clase {int(p["etiqueta"]):06b}')
+        values=[]
+        for r,rr in enumerate(p["matriz"]):
+            bits="".join(str(int(v)) for v in rr)
+            value=int(bits,2); values.append(value)
+            self.lines[r].setText(f'0x{addr+r:03X}   {bits}   →   {value:02X}')
+        self.footer.setText("8 bytes · 64 bits · HEX: "+" ".join(f"{v:02X}" for v in values))
+
+
 class DatosPage(QWidget):
     def __init__(self):
         super().__init__()
@@ -450,6 +523,7 @@ class DatosPage(QWidget):
 
         content = QWidget()
         content.setObjectName("pageContent")
+        content.setStyleSheet("QWidget#pageContent { background: #091323; } QLabel#pageTitle { color: #F8FAFC; } QLabel#pageSubtitle { color: #B6C9DF; }")
         root = QVBoxLayout(content)
         root.setContentsMargins(28, 24, 28, 30)
         root.setSpacing(16)
@@ -458,6 +532,20 @@ class DatosPage(QWidget):
             "Consulta por separado los datos de las CNN de reconocimiento y el dataset sintético utilizado por la CNN emuladora."
         ))
 
+        gallery=GaleriaEPROM(self.data)
+        root.addWidget(gallery)
+        toggle=QPushButton("Explorar datasets y trazabilidad técnica")
+        root.addWidget(toggle)
+        technical=QWidget()
+        technical_layout=QVBoxLayout(technical)
+        technical_layout.setContentsMargins(0,0,0,0)
+        root.addWidget(technical)
+        technical.hide()
+        def toggle_details():
+            visible=technical.isHidden()
+            technical.setVisible(visible)
+            toggle.setText("Ocultar información técnica" if visible else "Explorar datasets y trazabilidad técnica")
+        toggle.clicked.connect(toggle_details)
         meta = self.data.metadata
         total = int(meta.get("total_muestras_unicas", 0))
         train = int(meta.get("muestras_entrenamiento", 0))
@@ -477,14 +565,14 @@ class DatosPage(QWidget):
         cards.addWidget(metric_card(
             "Prueba", f"{test:,}", f"{test/total*100:.2f}% real del total" if total else "—", "green"
         ), 0, 3)
-        root.addLayout(cards)
+        technical_layout.addLayout(cards)
 
         tabs = QTabWidget()
         tabs.setObjectName("dataTabs")
         tabs.addTab(self._build_provenance_tab(meta), "Procedencia y distribución")
         tabs.addTab(DatasetExplorer(self.data), "Explorador de muestras")
         tabs.addTab(self._build_emulator_tab(), "Dataset emuladora · B3")
-        root.addWidget(tabs)
+        technical_layout.addWidget(tabs)
         root.addStretch()
         scroll.setWidget(content)
 
