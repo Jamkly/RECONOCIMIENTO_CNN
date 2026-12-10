@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 )
 
 from .paginas.inicio import InicioPage
+from .paginas.portada_feria import PortadaFeria
 from .paginas.reconocimiento import ReconocimientoPage
 from .paginas.entrenamiento import EntrenamientoPage
 from .paginas.datos import DatosPage
@@ -16,7 +17,7 @@ from .paginas.camara_hardware import CamaraHardwarePage
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("CNN EPROM System · Reconocimiento V3 + Emuladora B3.4")
+        self.setWindowTitle("CNN EPROM System · V4 Edición Feria")
         self.resize(1440, 920)
         self.setMinimumSize(1080, 720)
 
@@ -36,24 +37,25 @@ class MainWindow(QMainWindow):
 
         brand = QLabel("CNN")
         brand.setObjectName("brandTitle")
-        subbrand = QLabel("EPROM SYSTEM  /  V3")
+        subbrand = QLabel("EPROM SYSTEM  /  V4")
         subbrand.setObjectName("brandSubtitle")
         side.addWidget(brand)
         side.addWidget(subbrand)
         side.addSpacing(21)
 
-        nav_title = QLabel("PLATAFORMA")
+        nav_title = QLabel("EXPLORA EL SISTEMA")
         nav_title.setObjectName("navSection")
         side.addWidget(nav_title)
 
         self.stack = QStackedWidget()
         self.pages = [
-            InicioPage(),
+            PortadaFeria(),
             ReconocimientoPage(),
             EntrenamientoPage(),
             DatosPage(),
             RobustezPage(),
             CamaraHardwarePage(),
+            InicioPage(),
         ]
         for page in self.pages:
             self.stack.addWidget(page)
@@ -65,6 +67,7 @@ class MainWindow(QMainWindow):
             ("04", "Datos y trazabilidad"),
             ("05", "Robustez"),
             ("06", "Cámara y hardware"),
+            ("07", "Referencia técnica"),
         ]
         self.nav_buttons = []
         for index, (number, label) in enumerate(nav_items):
@@ -111,11 +114,17 @@ class MainWindow(QMainWindow):
         badge = QLabel("●  3 MODELOS · SOLO INFERENCIA")
         badge.setObjectName("topbarBadge")
         top_layout.addWidget(badge)
+        full = QPushButton("Pantalla completa")
+        full.setStyleSheet("background:#1769AA;color:white;padding:9px;border-radius:7px;")
+        full.clicked.connect(lambda: self.showNormal() if self.isFullScreen() else self.showFullScreen())
+        top_layout.addWidget(full)
         main_layout.addWidget(topbar)
         main_layout.addWidget(self.stack, 1)
 
         root.addWidget(sidebar)
         root.addWidget(main_area, 1)
+        self.pages[0].navegar.connect(self.change_page)
+        self.pages[0].tecnico.connect(lambda: self.change_page(6))
         self.change_page(0)
 
     def change_page(self, index: int):
