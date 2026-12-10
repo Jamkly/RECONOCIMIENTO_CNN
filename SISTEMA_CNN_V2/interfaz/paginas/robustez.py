@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import numpy as np
 from PySide6.QtCore import Qt
+from .reconocimiento import InferenceWorker
+from .resultados_feria import ExhibitionCard
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout,
-    QFrame, QProgressBar, QScrollArea
+    QFrame, QProgressBar, QScrollArea, QPushButton, QComboBox, QSlider
 )
 
 from ..servicios.datos import ProjectData
@@ -75,6 +78,131 @@ def percent_bar(value, color):
     return bar
 
 
+class Challenge(QWidget):
+    def __init__(self, data):
+        super().__init__()
+        self.data=data
+        self.worker=None
+        self.rng=np.random.default_rng()
+        self.setStyleSheet("""
+            QLabel {color:#B6C9DF;}
+            QFrame#challengePanel {background:#13243B;border:1px solid #36516D;border-radius:12px;}
+            QPushButton {background:#1769AA;color:white;border-radius:8px;padding:9px;font-weight:700;}
+            QPushButton:disabled {background:#334155;color:#94A3B8;}
+            QComboBox {background:#1C3048;color:#E5EEF9;padding:8px;}
+        """)
+        root=QVBoxLayout(self)
+        controls=QHBoxLayout()
+        self.selector=QComboBox()
+        for p in data.classes: self.selector.addItem(p["caracter"],p)
+        self.mode=QComboBox()
+        for name in ("Cambiar bits","Eliminar trazos","Agregar ruido"): self.mode.addItem(name)
+        controls.addWidget(self.selector,1); controls.addWidget(self.mode,2)
+        root.addLayout(controls)
+        self.level=QSlider(Qt.Orientation.Horizontal)
+        self.level.setRange(0,64); self.level.setValue(5)
+        self.level_label=QLabel()
+        root.addWidget(self.level_label); root.addWidget(self.level)
+        row=QHBoxLayout()
+        self.cells=[]
+        for title in ("Patrón original","Entrada alterada","Mapa de diferencias"):
+            panel=QFrame(); panel.setObjectName("challengePanel")
+            layout=QVBoxLayout(panel)
+            label=QLabel(title); label.setStyleSheet("font-size:18px;font-weight:700;color:#F8FAFC;")
+            layout.addWidget(label,alignment=Qt.AlignmentFlag.AlignCenter)
+            grid=QGridLayout(); grid.setSpacing(3)
+            matrix=[]
+            for r in range(8):
+                line=[]
+                for col in range(8):
+                    cell=QLabel("0"); cell.setFixedSize(29,29)
+                    cell.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                    grid.addWidget(cell,r,col); line.append(cell)
+                matrix.append(line)
+            layout.addLayout(grid)
+            row.addWidget(panel,1); self.cells.append(matrix)
+        root.addLayout(row)
+        self.detail=QLabel(); self.detail.setWordWrap(True); root.addWidget(self.detail)
+        buttons=QHBoxLayout()
+        self.shuffle=QPushButton("Generar otra perturbación")
+        self.reset=QPushButton("Restaurar original")
+        self.run_button=QPushButton("Poner a prueba las 3 CNN")
+        for b in (self.shuffle,self.reset,self.run_button): buttons.addWidget(b)
+        root.addLayout(buttons)
+        cards=QHBoxLayout()
+        self.cards={}
+        for key,title,color in (("COMPACTA","CNN COMPACTA","#60A5FA"),("PROFUNDA","CNN PROFUNDA","#2DD4BF"),("EMULADORA","CNN EMULADORA","#A78BFA")):
+            card=ExhibitionCard(title,color); self.cards[key]=card; cards.addWidget(card,1)
+        root.addLayout(cards)
+        self.status=QLabel(); self.status.setWordWrap(True); root.addWidget(self.status)
+        self.selector.currentIndexChanged.connect(self.new_noise)
+        self.mode.currentIndexChanged.connect(self.new_noise)
+        self.level.valueChanged.connect(self.refresh)
+        self.shuffle.clicked.connect(self.new_noise)
+        self.reset.clicked.connect(lambda:self.level.setValue(0))
+        self.run_button.clicked.connect(self.run)
+        self.selector.setCurrentIndex(max(0,self.selector.findText("A")))
+        self.new_noise()
+
+    def new_noise(self,*_):
+        self.order=self.rng.permutation(64)
+        self.refresh()
+
+    def refresh(self,*_):
+        p=self.selector.currentData()
+        if p is None:
+            self.run_button.setEnabled(False); return
+        self.base=np.asarray(p["matriz"],dtype=np.uint8).reshape(8,8)
+        flat=self.base.flatten()
+        order=getattr(self,"order",np.arange(64))
+        mode=self.mode.currentIndex()
+        eligible=order if mode==0 else order[flat[order]==(1 if mode==1 else 0)]
+        n=min(self.level.value(),len(eligible))
+        flat[eligible[:n]]=1-flat[eligible[:n]]
+        self.matrix=flat.reshape(8,8)
+        diff=self.base!=self.matrix
+        self.level_label.setText(f"Perturbación solicitada: {self.level.value()} bits · aplicados: {n}/64 ({n/64:.1%})")
+        for k,array in enumerate((self.base,self.matrix,diff)):
+            for r in range(8):
+                for col in range(8):
+                    v=int(array[r,col])
+                    color=("#F59E0B" if k==2 else "#38BDF8") if v else "#1C3048"
+                    cell=self.cells[k][r][col]; cell.setText(str(v))
+                    cell.setStyleSheet(f"background:{color};color:{'#091323' if v else '#A5B8D0'};border-radius:4px;font-weight:700;")
+        self.detail.setText(f"Objetivo original: {p['caracter']} · Distancia de Hamming: {n} bits. Naranja = posición modificada.")
+        for card in self.cards.values(): card.clear()
+        self.status.setText("Ejecuta las redes para comprobar si conservan el carácter original.")
+
+    def run(self):
+        if self.worker is not None and self.worker.isRunning(): return
+        for w in (self.selector,self.mode,self.level,self.shuffle,self.reset,self.run_button): w.setEnabled(False)
+        for card in self.cards.values(): card.clear("PROCESANDO")
+        self.worker=InferenceWorker(self.matrix.copy())
+        self.worker.completed.connect(self.results)
+        self.worker.failed.connect(self.error)
+        self.worker.finished.connect(self.unlock)
+        self.status.setText("Calculando predicciones reales…")
+        self.worker.start()
+
+    def unlock(self):
+        for w in (self.selector,self.mode,self.level,self.shuffle,self.reset,self.run_button): w.setEnabled(True)
+
+    def error(self,message):
+        for card in self.cards.values(): card.clear("ERROR")
+        self.status.setText("No se pudo ejecutar la inferencia: "+message)
+
+    def results(self,result):
+        target=self.selector.currentData()["caracter"]
+        count=0
+        for key,card in self.cards.items():
+            card.set_result(result[key])
+            match=result[key][0]["character"]==target
+            count+=int(match)
+            card.state.setText("CONSERVA EL ORIGINAL" if match else "CAMBIA DE CLASE")
+            card.state.setStyleSheet("color:"+("#34D399" if match else "#FBBF24")+";font-weight:700;")
+        self.status.setText(f"{count}/3 redes conservan «{target}». La emuladora aproxima al comparador matemático; conservar el original no equivale a medir su exactitud de emulación. Con ruido intenso, el símbolo puede perder su identidad.")
+
+
 class RobustezPage(QWidget):
     def __init__(self):
         super().__init__()
@@ -88,15 +216,25 @@ class RobustezPage(QWidget):
         outer.addWidget(scroll)
 
         content = QWidget()
-        content.setObjectName("pageContent")
+        content.setObjectName("robustV4")
+        content.setStyleSheet("QWidget#robustV4 {background:#091323;} QLabel#pageTitle, QLabel#sectionTitle {color:#F8FAFC;} QLabel#pageSubtitle {color:#B6C9DF;}")
         root = QVBoxLayout(content)
         root.setContentsMargins(28, 24, 28, 30)
         root.setSpacing(15)
         root.addLayout(page_heading(
-            "Pruebas de robustez",
+            "¿Puedes engañar a la inteligencia artificial?",
             "Se mide cuánto conservan las CNN su capacidad de reconocer caracteres cuando la matriz 8×8 presenta modificaciones controladas."
         ))
 
+        root.addWidget(Challenge(self.data))
+        toggle=QPushButton("Consultar evaluación científica de robustez")
+        root.addWidget(toggle)
+        technical=QWidget()
+        technical_layout=QVBoxLayout(technical)
+        technical_layout.setContentsMargins(0,0,0,0)
+        root.addWidget(technical)
+        technical.hide()
+        toggle.clicked.connect(lambda:technical.setVisible(technical.isHidden()))
         report = self.data.robustness
         models = report.get("resultados_modelos", {})
         compact = models.get("COMPACTA", {}).get("global", {})
@@ -124,7 +262,7 @@ class RobustezPage(QWidget):
             "Diferencia global", f"{delta:+.2f} pp",
             "Ventaja de accuracy de la profunda", "cyan"
         ), 0, 3)
-        root.addLayout(summary)
+        technical_layout.addLayout(summary)
 
         explanation = make_card(object_name="noteCard")
         explanation_layout = QVBoxLayout(explanation)
@@ -139,9 +277,9 @@ class RobustezPage(QWidget):
         explanation_text.setObjectName("bodyText")
         explanation_text.setWordWrap(True)
         explanation_layout.addWidget(explanation_text)
-        root.addWidget(explanation)
+        technical_layout.addWidget(explanation)
 
-        root.addWidget(section_title("Resultados por tipo de prueba"))
+        technical_layout.addWidget(section_title("Resultados por tipo de prueba"))
         header = QGridLayout()
         header.setContentsMargins(8, 0, 8, 0)
         header.setColumnStretch(0, 4)
@@ -152,7 +290,7 @@ class RobustezPage(QWidget):
             label = QLabel(text)
             label.setObjectName("tableHeader")
             header.addWidget(label, 0, col)
-        root.addLayout(header)
+        technical_layout.addLayout(header)
 
         compact_groups = models.get("COMPACTA", {}).get("por_grupo", {})
         deep_groups = models.get("PROFUNDA", {}).get("por_grupo", {})
@@ -198,7 +336,7 @@ class RobustezPage(QWidget):
             sample_label.setObjectName("sampleCount")
             sample_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             row_layout.addWidget(sample_label, 0, 3)
-            root.addWidget(row)
+            technical_layout.addWidget(row)
 
         method = make_card(object_name="noteCard")
         method_layout = QVBoxLayout(method)
@@ -217,7 +355,7 @@ class RobustezPage(QWidget):
             label.setObjectName("bodyText")
             label.setWordWrap(True)
             method_layout.addWidget(label)
-        root.addWidget(method)
+        technical_layout.addWidget(method)
 
         warning = make_card(object_name="warningCard")
         warning_layout = QVBoxLayout(warning)
@@ -234,6 +372,6 @@ class RobustezPage(QWidget):
         warning_text.setObjectName("bodyText")
         warning_text.setWordWrap(True)
         warning_layout.addWidget(warning_text)
-        root.addWidget(warning)
+        technical_layout.addWidget(warning)
         root.addStretch()
         scroll.setWidget(content)
