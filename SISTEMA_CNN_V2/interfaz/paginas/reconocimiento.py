@@ -56,7 +56,7 @@ class MatrixEditor(QWidget):
             for c in range(8):
                 button = QPushButton("0")
                 button.setCheckable(True)
-                button.setFixedSize(39, 39)
+                button.setFixedSize(36, 36)
                 button.setStyleSheet("QPushButton {background:#1C3048;color:#A5B8D0;border:1px solid #36516D;border-radius:7px;font-weight:700;} QPushButton:checked {background:#38BDF8;color:#091323;border:1px solid #7DD3FC;}")
                 button.setObjectName("pixelButton")
                 button.setChecked(False)
@@ -145,11 +145,19 @@ class PendingResultCard(QFrame):
         top.addWidget(title_label)
         top.addStretch()
         top.addWidget(state)
+        state.setStyleSheet("background:#263C57;color:#FBBF24;border-radius:6px;padding:6px;font-size:11px;")
+        state.setFixedHeight(28)
         layout.addLayout(top)
+        flow = QLabel("8 bytes  →  RAM  →  Comparador  →  6 bits")
+        flow.setWordWrap(True)
+        flow.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        flow.setStyleSheet("color:#FBBF24;font-size:17px;font-weight:700;padding:12px;")
+        layout.addWidget(flow)
         description_label = QLabel(description)
         description_label.setObjectName("bodyText")
         description_label.setWordWrap(True)
         layout.addWidget(description_label)
+        layout.addStretch()
 
 
 class ReconocimientoPage(QWidget):
@@ -179,7 +187,7 @@ class ReconocimientoPage(QWidget):
         content_widget = QWidget()
         content_widget.setObjectName("recognitionV4")
         root = QVBoxLayout(content_widget)
-        root.setContentsMargins(28, 24, 28, 30)
+        root.setContentsMargins(28, 16, 28, 20)
         root.setSpacing(16)
         root.addLayout(page_heading(
             "Laboratorio de inteligencia artificial",
@@ -192,7 +200,7 @@ class ReconocimientoPage(QWidget):
         editor_card = make_card(object_name="panelCard")
         editor_layout = QVBoxLayout(editor_card)
         editor_layout.setContentsMargins(17, 16, 17, 16)
-        editor_layout.setSpacing(11)
+        editor_layout.setSpacing(7)
         editor_layout.addWidget(section_title("Matriz de entrada"))
 
         selector_row = QHBoxLayout()
@@ -228,11 +236,7 @@ class ReconocimientoPage(QWidget):
         self.clear_button = QPushButton("Limpiar")
         self.clear_button.setObjectName("secondaryButton")
         self.clear_button.clicked.connect(self.editor.clear)
-        self.invert_button = QPushButton("Invertir")
-        self.invert_button.setObjectName("secondaryButton")
-        self.invert_button.clicked.connect(self.invert_matrix)
         controls.addWidget(self.clear_button)
-        controls.addWidget(self.invert_button)
         editor_layout.addLayout(controls)
         ruido = QPushButton("Desafío: alterar 5 bits")
         ruido.setObjectName("secondaryButton")
@@ -270,8 +274,8 @@ class ReconocimientoPage(QWidget):
 
         self.hardware_card = PendingResultCard(
             "COMPARADOR FÍSICO · ARDUINO",
-            "MODO MANUAL",
-            "La comunicación física está disponible en Cámara y hardware."
+            "SIN LECTURA",
+            "El circuito recibe la matriz y devuelve un código de 6 bits. Para obtener una respuesta real, abre Cámara y hardware."
         )
         cards.addWidget(self.hardware_card, 1, 1)
         results_layout.addLayout(cards)
@@ -343,7 +347,7 @@ class ReconocimientoPage(QWidget):
             return
 
         self.run_button.setEnabled(False)
-        for widget in (self.editor,self.sample_selector,self.clear_button,self.invert_button,self.ruido_button):
+        for widget in (self.editor,self.sample_selector,self.clear_button,self.ruido_button):
             widget.setEnabled(False)
         for card in (self.compact_card,self.deep_card,self.emulator_card):
             card.clear("PROCESANDO")
@@ -358,7 +362,7 @@ class ReconocimientoPage(QWidget):
         self.worker.start()
 
     def finalizar(self):
-        for widget in (self.editor,self.sample_selector,self.clear_button,self.invert_button,self.ruido_button,self.run_button):
+        for widget in (self.editor,self.sample_selector,self.clear_button,self.ruido_button,self.run_button):
             widget.setEnabled(True)
 
     def show_results(self, results):
