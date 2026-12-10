@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, QRectF, QPointF
 from PySide6.QtGui import QPainter, QColor, QPen, QBrush, QLinearGradient, QFont
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout, QFrame,
-    QScrollArea, QSizePolicy
+    QScrollArea, QSizePolicy, QComboBox, QLineEdit, QPushButton
 )
 
 from ..servicios.datos import ProjectData
@@ -183,204 +183,116 @@ class InicioPage(QWidget):
         outer.addWidget(scroll)
 
         content = QWidget()
-        content.setObjectName("pageContent")
+        content.setObjectName("technicalContent")
+        content.setStyleSheet("""
+            QWidget#technicalContent {background:#091323;}
+            QLabel {color:#B6C9DF;background:transparent;}
+            QLabel#pageTitle, QLabel#sectionTitle, QLabel#definitionTerm {color:#F8FAFC;}
+            QLabel#definitionText, QLabel#bodyText, QLabel#pageSubtitle {color:#B6C9DF;}
+            QFrame#technicalCard {background:#13243B;border:1px solid #36516D;border-radius:12px;}
+            QLineEdit,QComboBox {background:#1C3048;color:#E5EEF9;border:1px solid #36516D;padding:10px;border-radius:7px;}
+            QPushButton {background:#1769AA;color:white;padding:10px;border-radius:7px;font-weight:700;}
+        """)
         root = QVBoxLayout(content)
         root.setContentsMargins(28, 24, 28, 30)
         root.setSpacing(18)
-        root.addLayout(page_heading(
-            "Sistema de reconocimiento de caracteres",
-            "Matriz binaria 8×8 · 36 clases · dos CNN de reconocimiento y una CNN emuladora en modo de inferencia."
-        ))
-
-        evaluation = self.data.evaluation.get("resultados_modelos", {})
-        compact = evaluation.get("COMPACTA", {})
-        deep = evaluation.get("PROFUNDA", {})
-        emulator_metrics = self.data.emulator_evaluation.get("metricas", {})
-        emulator_accuracy = emulator_metrics.get("accuracy")
-        emulator_accuracy_text = (
-            f"{float(emulator_accuracy) * 100:.2f}%" if emulator_accuracy is not None else "—"
-        )
-        meta = self.data.metadata
-        total = int(meta.get("total_muestras_unicas", 6561))
-
-        cards = QGridLayout()
-        cards.setSpacing(12)
-        cards.addWidget(metric_card(
-            "Clases reconocibles", str(meta.get("numero_clases", 36)),
-            "Dígitos 0–9 y letras A–Z", "blue"
-        ), 0, 0)
-        cards.addWidget(metric_card(
-            "Entrada", "8 × 8", "64 bits binarios · orden MSB primero", "cyan"
-        ), 0, 1)
-        cards.addWidget(metric_card(
-            "CNN compacta", f"{compact.get('accuracy', 0)*100:.2f}%",
-            "Accuracy · conjunto de prueba", "blue"
-        ), 0, 2)
-        cards.addWidget(metric_card(
-            "CNN profunda", f"{deep.get('accuracy', 0)*100:.2f}%",
-            "Accuracy · prueba V3", "green"
-        ), 0, 3)
-        cards.addWidget(metric_card(
-            "CNN emuladora", emulator_accuracy_text,
-            "Accuracy · prueba B3.4", "cyan"
-        ), 0, 4)
-        root.addLayout(cards)
-
-        hero = make_card(object_name="heroCard")
-        hero_layout = QHBoxLayout(hero)
-        hero_layout.setContentsMargins(22, 20, 22, 20)
-        hero_layout.setSpacing(18)
-        text_col = QVBoxLayout()
-        eyebrow = QLabel("CNN EPROM SYSTEM · V3")
-        eyebrow.setObjectName("eyebrow")
-        headline = QLabel("Una matriz.\nTres redes.\nUna dirección EPROM." )
-        headline.setObjectName("heroTitle")
-        headline.setWordWrap(True)
-        description = QLabel(
-            "El sistema recibe 64 bits y ejecuta tres predicciones: dos CNN V3 reconocen "
-            "el carácter y la tercera CNN aproxima la dirección elegida por el comparador. "
-            "Los tres modelos se cargan únicamente para inferencia; la interfaz no entrena "
-            "ni modifica sus pesos."
-        )
-        description.setObjectName("heroDescription")
-        description.setWordWrap(True)
-        text_col.addWidget(eyebrow)
-        text_col.addWidget(headline)
-        text_col.addWidget(description)
-        text_col.addStretch()
-        hero_layout.addLayout(text_col, 3)
-        matrix = self.data.class_by_char.get("A", {}).get("matriz")
-        hero_layout.addWidget(MatrixHeroVisual(matrix), 4)
-        root.addWidget(hero)
-
-        root.addWidget(section_title("Datos principales del proyecto"))
-        split = QGridLayout()
-        split.setSpacing(12)
-        train = int(meta.get("muestras_entrenamiento", 4575))
-        val = int(meta.get("muestras_validacion", 966))
-        test = int(meta.get("muestras_prueba", 1020))
-        for col, (title, value, caption, accent) in enumerate((
-            ("Dataset compartido V3", f"{total:,}", "Matrices únicas depuradas", "blue"),
-            ("Entrenamiento", f"{train:,}", f"{train/total*100:.2f}% del total", "blue"),
-            ("Validación", f"{val:,}", f"{val/total*100:.2f}% del total", "cyan"),
-            ("Prueba", f"{test:,}", f"{test/total*100:.2f}% del total", "green"),
-        )):
-            split.addWidget(metric_card(title, value, caption, accent), 0, col)
-        root.addLayout(split)
-
-        integrity = make_card(object_name="integrityCard")
-        integrity_layout = QHBoxLayout(integrity)
-        integrity_layout.setContentsMargins(16, 13, 16, 13)
-        integrity_mark = QLabel("●")
-        integrity_mark.setObjectName("integrityMark")
-        integrity_text = QLabel(
-            "MODELOS EN SOLO LECTURA  ·  Las CNN compacta y profunda V3 permanecen protegidas. "
-            "La emuladora B3.4 también se carga sin entrenamiento ni modificación de pesos."
-        )
-        integrity_text.setObjectName("integrityText")
-        integrity_text.setWordWrap(True)
-        integrity_layout.addWidget(integrity_mark)
-        integrity_layout.addWidget(integrity_text, 1)
-        root.addWidget(integrity)
-
-        root.addWidget(section_title("Módulos del sistema"))
-        modules = QGridLayout()
-        modules.setSpacing(11)
-        module_specs = [
-            ("Reconocimiento", "CNN compacta y profunda V3. Reciben la misma matriz y predicen el carácter y su dirección EPROM.", "DISPONIBLE", "blue"),
-            ("Emulación", f"CNN emuladora V1 entrenada offline con matrices sintéticas. Accuracy de prueba: {emulator_accuracy_text}.", "DISPONIBLE · B3.4", "cyan"),
-            ("Cámara y hardware", "Módulo reservado para la matriz 8×8 procedente de cámara y la respuesta del comparador físico.", "INTEGRACIÓN PENDIENTE", "green"),
-        ]
-        for index, (name, description, state, accent) in enumerate(module_specs):
-            card = make_card(object_name="glossaryCard")
-            layout = QVBoxLayout(card)
-            layout.setContentsMargins(14, 12, 14, 12)
-            title_label = QLabel(name)
-            title_label.setObjectName("definitionTerm")
-            detail_label = QLabel(description)
-            detail_label.setObjectName("definitionText")
-            detail_label.setWordWrap(True)
-            state_label = QLabel(state)
-            state_label.setObjectName("smallPill")
-            layout.addWidget(title_label)
-            layout.addWidget(detail_label)
-            layout.addWidget(state_label, alignment=Qt.AlignmentFlag.AlignLeft)
-            modules.addWidget(card, 0, index)
-        root.addLayout(modules)
-
-        root.addWidget(section_title("Glosario técnico del proyecto"))
-        glossary_intro = QLabel(
-            "Definiciones de los conceptos que aparecen en las pestañas de reconocimiento, "
-            "entrenamiento, datos y robustez."
-        )
-        glossary_intro.setObjectName("bodyText")
-        glossary_intro.setWordWrap(True)
-        root.addWidget(glossary_intro)
-
-        groups = [
-            ("01 · Redes convolucionales", GLOSSARY[:9]),
-            ("02 · Entrenamiento", GLOSSARY[9:19]),
-            ("03 · Evaluación y datos", GLOSSARY[19:]),
-        ]
-        for group_title, definitions in groups:
-            root.addWidget(section_title(group_title))
-            grid = QGridLayout()
-            grid.setSpacing(10)
-            for index, (term, definition) in enumerate(definitions):
-                card = make_card(object_name="glossaryCard")
-                layout = QVBoxLayout(card)
-                layout.setContentsMargins(13, 11, 13, 11)
-                layout.setSpacing(5)
-                term_label = QLabel(term)
-                term_label.setObjectName("definitionTerm")
-                term_label.setWordWrap(True)
-                desc_label = QLabel(definition)
-                desc_label.setObjectName("definitionText")
-                desc_label.setWordWrap(True)
-                layout.addWidget(term_label)
-                layout.addWidget(desc_label)
-                grid.addWidget(card, index // 2, index % 2)
-            root.addLayout(grid)
-
-        root.addWidget(section_title("Estado de los recursos del proyecto"))
-        status_grid = QGridLayout()
-        status_grid.setSpacing(9)
-        status_names = [
-            ("patterns", "Patrones originales EPROM"),
-            ("dataset", "Dataset compartido V3"),
-            ("metadata", "Metadatos del dataset"),
-            ("training", "Historial de entrenamiento"),
-            ("evaluation", "Evaluación final"),
-            ("robustness", "Evaluación de robustez"),
-            ("model_compact", "Modelo compacto protegido"),
-            ("model_deep", "Modelo profundo protegido"),
-            ("confusion_compact", "Matriz de confusión compacta"),
-            ("confusion_deep", "Matriz de confusión profunda"),
-            ("emulator_model", "Modelo CNN emuladora"),
-            ("emulator_dataset", "Dataset dividido de la emuladora"),
-            ("emulator_mapping", "Mapa de las 36 clases EPROM"),
-            ("emulator_training", "Resumen de entrenamiento emuladora"),
-            ("emulator_evaluation", "Evaluación final B3.4"),
-            ("emulator_curve", "Curvas de la emuladora"),
-            ("emulator_confusion", "Matriz de confusión emuladora"),
-        ]
-        status = self.data.project_status()
-        for index, (key, label_text) in enumerate(status_names):
-            item = make_card(object_name="statusCard")
-            row = QHBoxLayout(item)
-            row.setContentsMargins(12, 9, 12, 9)
-            state = status.get(key, False)
-            mark = QLabel("●")
-            mark.setStyleSheet(f"color:{'#16A34A' if state else '#DC6B6B'}; font-size:13px;")
-            label = QLabel(label_text)
-            label.setObjectName("statusText")
-            state_label = QLabel("DISPONIBLE" if state else "NO ENCONTRADO")
-            state_label.setObjectName("statusValue")
-            row.addWidget(mark)
-            row.addWidget(label)
-            row.addStretch()
-            row.addWidget(state_label)
-            status_grid.addWidget(item, index // 2, index % 2)
-        root.addLayout(status_grid)
+        root.addLayout(page_heading("Anatomía del sistema",
+            "07 / REFERENCIA TÉCNICA · Arquitectura, memoria, fundamentos y trazabilidad."))
+        def panel(title, detail, color="#38BDF8"):
+            card=QFrame(); card.setObjectName("technicalCard")
+            layout=QVBoxLayout(card)
+            heading=QLabel(title); heading.setWordWrap(True)
+            heading.setStyleSheet(f"color:{color};font-size:19px;font-weight:800;")
+            body=QLabel(detail); body.setWordWrap(True)
+            layout.addWidget(heading); layout.addWidget(body); layout.addStretch()
+            return card
+        root.addWidget(section_title("Arquitectura funcional"))
+        flow=QHBoxLayout()
+        for title,detail,color in (
+            ("01 · Entrada","Fotografía guardada o dibujo manual. Matriz binaria 8×8.","#38BDF8"),
+            ("02 · Procesamiento","Tres CNN en inferencia. En la ruta fotográfica también se puede enviar la matriz al Arduino.","#60A5FA"),
+            ("03 · Salida","Clase, carácter y dirección EPROM. El circuito devuelve un código de seis bits.","#A78BFA")):
+            flow.addWidget(panel(title,detail,color),1)
+        root.addLayout(flow)
+        models=QHBoxLayout()
+        for title,detail,color in (
+            ("Compacta V3","Reconocimiento de caracteres.","#60A5FA"),
+            ("Profunda V3","Reconocimiento de caracteres.","#2DD4BF"),
+            ("Emuladora B3.4","Aproxima la decisión del comparador matemático.","#A78BFA"),
+            ("Comparador físico","Respuesta del circuito mediante Arduino; requiere conexión real.","#FBBF24")):
+            models.addWidget(panel(title,detail,color),1)
+        root.addLayout(models)
+        root.addWidget(section_title("Explorador de memoria EPROM"))
+        memory=QFrame(); memory.setObjectName("technicalCard")
+        ml=QVBoxLayout(memory)
+        selector=QComboBox()
+        for char in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            if char in self.data.class_by_char: selector.addItem(char)
+        ml.addWidget(selector)
+        matrix_row=QHBoxLayout()
+        cells=[]
+        grid=QGridLayout(); grid.setSpacing(3)
+        for r in range(8):
+            for col in range(8):
+                cell=QLabel("0"); cell.setFixedSize(27,27); cell.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                grid.addWidget(cell,r,col); cells.append(cell)
+        matrix_row.addLayout(grid)
+        info=QLabel(); info.setWordWrap(True); info.setStyleSheet("font-size:17px;color:#7DD3FC;padding:12px;")
+        matrix_row.addWidget(info,1); ml.addLayout(matrix_row)
+        def show_memory():
+            char=selector.currentText()
+            p=self.data.class_by_char.get(char,{})
+            matrix=p.get("matriz")
+            if matrix is None: return
+            from ..servicios.vision import matriz_a_bytes
+            import numpy as np
+            arr=np.asarray(matrix,dtype=np.uint8).reshape(8,8)
+            index="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".index(char)
+            for cell,bit in zip(cells,arr.flat):
+                cell.setText(str(int(bit)))
+                cell.setStyleSheet("background:"+("#38BDF8;color:#091323;" if bit else "#1C3048;color:#B6C9DF;")+"border-radius:4px;")
+            address=index*8
+            info.setText(f"Carácter: {char} · Clase: {index}\nCódigo de salida: {index:06b}\nDirección EPROM: {address} / 0x{address:03X}\n8 bytes: "+" ".join(f"{b:02X}" for b in matriz_a_bytes(arr)))
+        selector.currentIndexChanged.connect(show_memory)
+        show_memory()
+        root.addWidget(memory)
+        root.addWidget(section_title("Preguntas frecuentes"))
+        for question,answer in (
+            ("¿Por qué tres CNN?","Dos reconocen caracteres; la tercera aproxima al comparador matemático. Sus objetivos de evaluación no son idénticos."),
+            ("¿Qué significa la confianza?","Es una puntuación Softmax, no una garantía de acierto. El circuito físico no devuelve probabilidades Softmax."),
+            ("¿Cómo se compara un patrón?","La distancia de Hamming cuenta los bits diferentes. El simulador elige la menor distancia y, en empate, la menor dirección EPROM."),
+            ("¿Se entrena durante la feria?","No. Los modelos se usan únicamente para inferencia. La comunicación física requiere validar el circuito conectado.")):
+            root.addWidget(panel(question,answer))
+        root.addWidget(section_title("Glosario técnico · busca un concepto"))
+        search=QLineEdit(); search.setPlaceholderText("Buscar: convolución, Hamming, Softmax, EPROM…")
+        root.addWidget(search)
+        glossary=QGridLayout(); glossary.setSpacing(10)
+        entries=[]
+        for i,(term,definition) in enumerate(GLOSSARY):
+            card=panel(term,definition)
+            glossary.addWidget(card,i//2,i%2)
+            entries.append((term,definition,card))
+        root.addLayout(glossary)
+        def filter_terms(query):
+            import unicodedata
+            def norm(s): return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
+            visible=0
+            for term,definition,card in entries:
+                match=norm(query) in norm(term+" "+definition)
+                glossary.removeWidget(card)
+                card.setVisible(match)
+                if match:
+                    glossary.addWidget(card,visible//2,visible%2); visible+=1
+        search.textChanged.connect(filter_terms)
+        root.addWidget(section_title("Integridad de recursos"))
+        status=self.data.project_status()
+        status_panel=QWidget(); status_layout=QGridLayout(status_panel)
+        for i,(key,available) in enumerate(status.items()):
+            label=QLabel(("●  " if available else "○  ")+key.replace("_"," "))
+            label.setStyleSheet("color:"+("#34D399" if available else "#FBBF24")+";")
+            status_layout.addWidget(label,i//3,i%3)
+        toggle=QPushButton("Mostrar / ocultar recursos técnicos")
+        root.addWidget(toggle); root.addWidget(status_panel); status_panel.hide()
+        toggle.clicked.connect(lambda:status_panel.setVisible(status_panel.isHidden()))
         root.addStretch()
         scroll.setWidget(content)
