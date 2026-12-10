@@ -55,6 +55,7 @@ class Flujo(QWidget):
             t=self.phase/100
             p.setBrush(QColor(color))
             p.drawEllipse(QPointF(160+90*t,108+(y+20-108)*t),3.5,3.5)
+            p.drawEllipse(QPointF(550+115*t,y+20+(108-y-20)*t),3.5,3.5)
             block(250,y,300,40,color)
             label(250,y,300,40,name,color,13)
         block(665,62,160,92,"#38BDF8")
@@ -101,7 +102,7 @@ class PortadaFeria(QWidget):
         matrix=data.class_by_char.get("A",{}).get("matriz")
         if matrix is None:
             matrix=[[0]*8 for _ in range(8)]
-        root.addWidget(Flujo(matrix))
+        root.addWidget(Flujo(matrix), 1)
         metrics=QHBoxLayout()
         for value,desc in (("36","Letras y números"),("64","Bits de entrada"),("3","Redes neuronales"),("1","Comparador físico")):
             panel=QFrame()
@@ -120,4 +121,4 @@ class PortadaFeria(QWidget):
         b=QPushButton("Explorar documentación técnica y glosario")
         b.clicked.connect(lambda:self.tecnico.emit())
         root.addWidget(b)
-        root.addStretch()
+
