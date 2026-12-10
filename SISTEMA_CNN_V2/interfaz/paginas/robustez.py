@@ -6,7 +6,7 @@ from .reconocimiento import InferenceWorker
 from .resultados_feria import ExhibitionCard
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout,
-    QFrame, QProgressBar, QScrollArea, QPushButton, QComboBox, QSlider
+    QFrame, QProgressBar, QScrollArea, QPushButton, QComboBox, QSlider, QSpinBox
 )
 
 from ..servicios.datos import ProjectData
@@ -96,13 +96,25 @@ class Challenge(QWidget):
         self.selector=QComboBox()
         for p in data.classes: self.selector.addItem(p["caracter"],p)
         self.mode=QComboBox()
-        for name in ("Cambiar bits","Eliminar trazos","Agregar ruido"): self.mode.addItem(name)
+        for name in ("Cambiar bits","Eliminar trazos","Agregar ruido","Desplazar carácter"): self.mode.addItem(name)
         controls.addWidget(self.selector,1); controls.addWidget(self.mode,2)
         root.addLayout(controls)
         self.level=QSlider(Qt.Orientation.Horizontal)
         self.level.setRange(0,64); self.level.setValue(5)
         self.level_label=QLabel()
         root.addWidget(self.level_label); root.addWidget(self.level)
+        self.shift_panel=QWidget()
+        shift_layout=QHBoxLayout(self.shift_panel)
+        self.dx=QSpinBox(); self.dy=QSpinBox()
+        for spin in (self.dx,self.dy):
+            spin.setRange(-7,7)
+            spin.setStyleSheet("background:#1C3048;color:#E5EEF9;padding:8px;")
+            spin.valueChanged.connect(self.refresh)
+        shift_layout.addWidget(QLabel("Horizontal (− izquierda / + derecha)"))
+        shift_layout.addWidget(self.dx)
+        shift_layout.addWidget(QLabel("Vertical (− arriba / + abajo)"))
+        shift_layout.addWidget(self.dy)
+        root.addWidget(self.shift_panel)
         row=QHBoxLayout()
         self.cells=[]
         for title in ("Patrón original","Entrada alterada","Mapa de diferencias"):
@@ -139,10 +151,16 @@ class Challenge(QWidget):
         self.mode.currentIndexChanged.connect(self.new_noise)
         self.level.valueChanged.connect(self.refresh)
         self.shuffle.clicked.connect(self.new_noise)
-        self.reset.clicked.connect(lambda:self.level.setValue(0))
+        self.reset.clicked.connect(self.restore)
         self.run_button.clicked.connect(self.run)
         self.selector.setCurrentIndex(max(0,self.selector.findText("A")))
         self.new_noise()
+
+    def restore(self):
+        self.level.setValue(0)
+        self.dx.setValue(0)
+        self.dy.setValue(0)
+        self.refresh()
 
     def new_noise(self,*_):
         self.order=self.rng.permutation(64)
@@ -156,12 +174,27 @@ class Challenge(QWidget):
         flat=self.base.flatten()
         order=getattr(self,"order",np.arange(64))
         mode=self.mode.currentIndex()
-        eligible=order if mode==0 else order[flat[order]==(1 if mode==1 else 0)]
-        n=min(self.level.value(),len(eligible))
-        flat[eligible[:n]]=1-flat[eligible[:n]]
-        self.matrix=flat.reshape(8,8)
+        shifting=mode==3
+        self.shift_panel.setVisible(shifting)
+        self.level.setVisible(not shifting)
+        self.shuffle.setVisible(not shifting)
+        if shifting:
+            dx,dy=self.dx.value(),self.dy.value()
+            self.matrix=np.zeros_like(self.base)
+            for r,col in np.argwhere(self.base==1):
+                nr,nc=int(r)+dy,int(col)+dx
+                if 0<=nr<8 and 0<=nc<8:
+                    self.matrix[nr,nc]=1
+            lost=int(self.base.sum())-int(self.matrix.sum())
+            self.level_label.setText(f"Desplazamiento: X={dx:+d}, Y={dy:+d} casillas · píxeles recortados: {lost}")
+        else:
+            eligible=order if mode==0 else order[flat[order]==(1 if mode==1 else 0)]
+            n=min(self.level.value(),len(eligible))
+            flat[eligible[:n]]=1-flat[eligible[:n]]
+            self.matrix=flat.reshape(8,8)
+            self.level_label.setText(f"Perturbación solicitada: {self.level.value()} bits · aplicados: {n}/64 ({n/64:.1%})")
         diff=self.base!=self.matrix
-        self.level_label.setText(f"Perturbación solicitada: {self.level.value()} bits · aplicados: {n}/64 ({n/64:.1%})")
+        n=int(diff.sum())
         for k,array in enumerate((self.base,self.matrix,diff)):
             for r in range(8):
                 for col in range(8):
@@ -175,7 +208,7 @@ class Challenge(QWidget):
 
     def run(self):
         if self.worker is not None and self.worker.isRunning(): return
-        for w in (self.selector,self.mode,self.level,self.shuffle,self.reset,self.run_button): w.setEnabled(False)
+        for w in (self.selector,self.mode,self.level,self.dx,self.dy,self.shuffle,self.reset,self.run_button): w.setEnabled(False)
         for card in self.cards.values(): card.clear("PROCESANDO")
         self.worker=InferenceWorker(self.matrix.copy())
         self.worker.completed.connect(self.results)
@@ -185,7 +218,7 @@ class Challenge(QWidget):
         self.worker.start()
 
     def unlock(self):
-        for w in (self.selector,self.mode,self.level,self.shuffle,self.reset,self.run_button): w.setEnabled(True)
+        for w in (self.selector,self.mode,self.level,self.dx,self.dy,self.shuffle,self.reset,self.run_button): w.setEnabled(True)
 
     def error(self,message):
         for card in self.cards.values(): card.clear("ERROR")
